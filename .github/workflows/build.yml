@@ -1,4 +1,4 @@
-name: NeoForge build and runtime smoke test
+name: Cubism NeoForge regression suite
 
 on:
   push:
@@ -9,14 +9,14 @@ permissions:
   contents: read
 
 concurrency:
-  group: neoforge-build-${{ github.ref }}
+  group: cubism-regression-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  build-and-server-test:
-    name: Build and launch Minecraft 1.21.1 server
+  regression:
+    name: Unit, resource, build, and server regression tests
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 50
 
     steps:
       - name: Check out source
@@ -28,6 +28,11 @@ jobs:
           distribution: temurin
           java-version: '21'
 
+      - name: Set up Python 3
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.x'
+
       - name: Set up Gradle and restore dependency cache
         uses: gradle/actions/setup-gradle@v6
 
@@ -35,12 +40,16 @@ jobs:
         run: |
           java --version
           ./gradlew --version
+          python --version
 
-      - name: Build mod
+      - name: Validate source and resources
+        run: python scripts/ci_checks.py
+
+      - name: Run unit tests and build mod
         shell: bash
         run: |
           set -o pipefail
-          ./gradlew --no-daemon clean build --stacktrace 2>&1 | tee build.log
+          ./gradlew --no-daemon clean check build --stacktrace 2>&1 | tee build.log
 
       - name: Prepare dedicated server EULA
         run: |
@@ -65,16 +74,16 @@ jobs:
             exit 1
           fi
 
-          echo "Minecraft reached the Done startup message and the Cubism mod appeared in the server log."
+          echo "Minecraft reached Done and Cubism appeared in the server log."
           if [ "$server_status" -ne 124 ] && [ "$server_status" -ne 130 ] && [ "$server_status" -ne 0 ]; then
             echo "::warning::Server process exited with status $server_status after startup."
           fi
 
-      - name: Upload build and runtime diagnostics
+      - name: Upload regression diagnostics
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: cubism-neoforge-runtime-test-${{ github.run_number }}
+          name: cubism-regression-${{ github.run_number }}
           path: |
             build/libs/*.jar
             build/reports/**
