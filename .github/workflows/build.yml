@@ -95,7 +95,9 @@ jobs:
             done
             sleep 20
             import -window root client-screenshot.png 2>/dev/null || true
-            kill -INT "$client_pid" 2>/dev/null || true
+            # Keep the client alive for the full smoke-test window. Sending
+            # SIGINT to the timeout wrapper does not reliably reach Gradle's
+            # child JVM and previously caused timeout to SIGKILL it (137).
             wait "$client_pid"
           '
           client_status=$?
@@ -112,9 +114,14 @@ jobs:
             echo "::warning::Client startup markers were present, but no screenshot was captured."
           fi
 
+          echo "Minecraft client process exit status: $client_status"
           if [ "$client_status" -ne 0 ] && [ "$client_status" -ne 124 ] && [ "$client_status" -ne 130 ]; then
             echo "::error::Minecraft client exited unexpectedly with status $client_status."
             exit "$client_status"
+          fi
+          if [ ! -s client-screenshot.png ]; then
+            echo "::error::Minecraft client screenshot is missing or empty."
+            exit 1
           fi
 
       - name: Launch a real NeoForge dedicated server
