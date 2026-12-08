@@ -13,7 +13,8 @@ public final class CoreBlockGameTests {
 
     // Explicitly use the vanilla empty template instead of implicitly looking
     // for cubism:coreblockgametests/empty.nbt in the mod's resources.
-    @GameTest(template = "minecraft:empty")
+    @net.neoforged.neoforge.gametest.PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", templateNamespace = "minecraft")
     public static void buddingBedrockCanBePlaced(GameTestHelper helper) {
         var block = CoreBlocks.BUDDING_BEDROCK.get();
         var item = CoreBlocks.BUDDING_BEDROCK_ITEM.get();
