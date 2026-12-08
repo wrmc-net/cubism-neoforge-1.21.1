@@ -25,8 +25,12 @@ public final class BuddingBedrockBlock extends Block {
         if (random.nextInt(GROWTH_CHANCE) != 0) {
             return;
         }
+        growIntoAir(level, pos, Direction.values()[random.nextInt(6)]);
+    }
 
-        BlockPos target = pos.relative(Direction.values()[random.nextInt(6)]);
+    /** Deterministic growth operation shared by random ticking and GameTests. */
+    void growIntoAir(ServerLevel level, BlockPos pos, Direction direction) {
+        BlockPos target = pos.relative(direction);
         if (!level.getBlockState(target).isAir()) {
             return;
         }
