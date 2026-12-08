@@ -23,6 +23,7 @@ public final class SeamLayout {
 
     private final CubeSettings settings;
     private final CubeFaceLayout geometry;
+    private final CubeWorldBounds bounds;
 
     public SeamLayout(CubeSettings settings) {
         if (settings == null) {
@@ -34,6 +35,7 @@ public final class SeamLayout {
         this.centerY = CubePlanetMath.getCenterY(settings.diameterChunks());
         this.openHeight = CubePlanetMath.BUILD_TOP_Y - CubePlanetMath.TOP_SURFACE_Y;
         this.geometry = new CubeFaceLayout(this.radius, this.centerY, this.openHeight);
+        this.bounds = CubeWorldBounds.fromSettings(settings.diameterChunks(), settings.edgeRounding());
         this.spacing = this.geometry.spacing();
     }
 
@@ -51,6 +53,21 @@ public final class SeamLayout {
 
     public CubeFaceLayout geometry() {
         return this.geometry;
+    }
+
+    /** Rounded-cube world bounds derived from this generator's saved settings. */
+    public CubeWorldBounds bounds() {
+        return this.bounds;
+    }
+
+    /** Tests a world-space point against this planet's rounded surface. */
+    public boolean containsPlanetPoint(double x, double y, double z) {
+        return this.bounds.contains(x, y, z);
+    }
+
+    /** Tests whether an X/Z chunk column intersects the planet at the given world Y. */
+    public boolean chunkColumnIntersectsPlanet(int chunkX, int chunkZ, int chunkSize, double y) {
+        return this.bounds.chunkIntersects(chunkX, chunkZ, chunkSize, y);
     }
 
     public int offsetX(int faceIndex) {
