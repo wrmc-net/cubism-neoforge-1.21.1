@@ -2,7 +2,7 @@
 
 Target: **Minecraft 1.21.1 · NeoForge 21.1.268 · Java 21**
 
-This roadmap tracks the backport from a loadable NeoForge project to a playable six-face cube planet. Checkboxes describe verified implementation state, not intended behavior.
+This roadmap tracks the backport from a loadable NeoForge project to a playable six-face cube planet. Checkboxes describe implemented code; manual validation is called out separately.
 
 ## M0 — Port foundation
 - [x] NeoForge 1.21.1 / Java 21 project builds.
@@ -20,15 +20,16 @@ This roadmap tracks the backport from a loadable NeoForge project to a playable 
 - [x] Player verified both blocks in a real Minecraft world and confirmed growth with accelerated random ticks.
 - [ ] Validate natural placement through the future core-cavern world-generation feature.
 
-## M2 — Finite rounded cube world (next)
+## M2 — Finite rounded cube world
 - [x] Pure cube geometry and rounded-surface distance math.
 - [x] Cube-world bounds model and chunk-column intersection math.
 - [x] Per-generator cube settings codec and runtime layout holder scaffold.
 - [x] Expose each generator layout's rounded bounds and point/chunk-column queries.
 - [x] Connect rounded-cube bounds to the base `NoiseBasedChunkGenerator` noise-fill stage; fully external chunks skip noise filling and boundary chunks are clipped.
+- [x] Add a data-driven `cubism:cube` world preset, make it visible in the normal world-type list, and provide a custom vertical dimension/noise range for the initial 24-chunk preset.
+- [ ] Manually verify that Cubism appears in world creation, creates a world, and loads without registry/codec errors.
 - [ ] Apply the same boundary to carvers, surface rules, structures, and biome decoration.
-- [ ] Register and expose a selectable Cubism world preset/dimension.
-- [ ] Generate terrain and validate the six faces, edges, corners, world border, spawn, save/reload, and distant chunk requests.
+- [ ] Validate the six faces, edges, corners, spawn, save/reload, and distant chunk requests.
 - [ ] Keep vanilla world generation unchanged when Cubism settings are absent.
 
 ## M3 — Six-face storage and seams
@@ -67,8 +68,8 @@ This roadmap tracks the backport from a loadable NeoForge project to a playable 
 - Automated: source/resource checks, JUnit, dedicated-server startup, and JAR build. NeoForge GameTests are deliberately not run because the current harness is unreliable.
 - Manual: launch the built JAR in Minecraft and exercise visible gameplay, rendering, world creation, and multiplayer behavior.
 - Graphical GUI automation was deliberately removed from CI. A successful compile or dedicated-server boot is not evidence that the client rendered correctly.
-- Do not mark a milestone complete until its acceptance checks have passed. Record the tested commit and any manual confirmation in the project status.
+- Do not mark a milestone manually verified until its acceptance checks have passed. Record the tested commit and any manual confirmation in the project status.
 
 ## Current focus
 
-**M2: finish the finite rounded cube world.** The per-generator settings now gate the base noise-fill stage: chunks outside the cube skip noise generation, and boundary chunks are clipped. This is not yet a fully finite generation pipeline: carvers, surface rules, structures, decoration, and world-preset selection remain outstanding.
+**M2: make the initial Cubism preset selectable and finish finite terrain generation.** The preset now carries serialized cube settings into the custom noise-generator codec. The initial dimension and noise settings span Y=-320 through Y=319 to match the default cube's vertical extent. The base noise-fill hook clips terrain to the rounded bounds, but carvers, surface rules, structures, and decoration are not yet bounded. World-type selection and actual world creation still need manual client verification.
