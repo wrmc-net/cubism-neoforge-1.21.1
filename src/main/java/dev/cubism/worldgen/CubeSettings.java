@@ -14,6 +14,11 @@ import net.minecraft.core.Direction;
  * contract.
  */
 public record CubeSettings(int diameterChunks, int edgeRounding, Direction spawnFace) {
+    /** Implemented by the NoiseBasedChunkGenerator mixin that owns these settings. */
+    public interface Holder {
+        CubeSettings cubism$getSettings();
+        void cubism$setSettings(CubeSettings settings);
+    }
     public static final int MIN_DIAMETER_CHUNKS = 7;
     public static final int MAX_DIAMETER_CHUNKS = 62_500;
     public static final int MIN_EDGE_ROUNDING = 2;
