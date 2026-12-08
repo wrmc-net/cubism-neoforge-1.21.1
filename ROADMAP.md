@@ -23,6 +23,7 @@ This roadmap tracks the backport from a loadable NeoForge project to a playable 
 - [x] Pure cube geometry and rounded-surface distance math.
 - [x] Cube-world bounds model and chunk-column intersection math.
 - [x] Per-generator cube settings codec and runtime layout holder scaffold.
+- [x] Expose each generator layout's rounded bounds and point/chunk-column queries.
 - [ ] Connect bounds to actual chunk generation so terrain exists only inside the rounded cube.
 - [ ] Register and expose a selectable Cubism world preset/dimension.
 - [ ] Generate terrain and validate the six faces, edges, corners, world border, spawn, save/reload, and distant chunk requests.
