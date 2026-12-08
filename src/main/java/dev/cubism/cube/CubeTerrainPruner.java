@@ -1,6 +1,5 @@
 package dev.cubism.cube;
 
-import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunkSection;
@@ -61,7 +60,6 @@ public final class CubeTerrainPruner {
         int minZ = chunkPos.getMinBlockZ();
         int minBuildY = chunk.getMinBuildHeight();
         LevelChunkSection[] sections = chunk.getSections();
-        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
         int removed = 0;
 
         for (int sectionIndex = 0; sectionIndex < sections.length; sectionIndex++) {
@@ -85,9 +83,21 @@ public final class CubeTerrainPruner {
                             continue;
                         }
 
-                        cursor.set(x, y, z);
-                        if (!chunk.getBlockState(cursor).isAir()) {
-                            chunk.setBlockState(cursor, Blocks.AIR.defaultBlockState(), false);
+                        int localX = x - minX;
+                        int localY = y - sectionMinY;
+                        int localZ = z - minZ;
+                        if (!section.getBlockState(localX, localY, localZ).isAir()) {
+                            // fillFromNoise locks every section before invoking doFill.
+                            // Use the section's unlocked write path rather than
+                            // ChunkAccess.setBlockState, which tries to acquire the
+                            // already-held palette lock and blocks this worker forever.
+                            section.setBlockState(
+                                localX,
+                                localY,
+                                localZ,
+                                Blocks.AIR.defaultBlockState(),
+                                false
+                            );
                             removed++;
                         }
                     }
