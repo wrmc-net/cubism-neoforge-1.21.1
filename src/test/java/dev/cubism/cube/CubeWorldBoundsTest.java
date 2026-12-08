@@ -34,6 +34,17 @@ class CubeWorldBoundsTest {
     }
 
     @Test
+    void verticalChunkIntersectionRejectsChunksOutsideThePlanet() {
+        CubeWorldBounds bounds = new CubeWorldBounds(16, 4, 0);
+
+        assertTrue(bounds.chunkIntersects(0, 0, 16, -15, 16));
+        assertFalse(bounds.chunkIntersects(0, 0, 16, 32, 48));
+        assertFalse(bounds.chunkIntersects(3, 3, 16, -15, 16));
+        assertThrows(IllegalArgumentException.class,
+            () -> bounds.chunkIntersects(0, 0, 16, 16, 16));
+    }
+
+    @Test
     void settingsFactoryUsesPlanetDimensions() {
         CubeWorldBounds bounds = CubeWorldBounds.fromSettings(24, 16);
 
