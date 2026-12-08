@@ -22,7 +22,7 @@ This is an **in-progress partial port**. The NeoForge mod builds and has been la
 - CubeFaceLayout: six-face transforms, rotations, storage offsets, seam adjacency, and crossing math.
 - CubeGravityMath: rounded-cube gravity field calculations.
 - CubeSettings: per-noise-generator codec for cube diameter, edge rounding, and spawn face.
-- NoiseBasedChunkGeneratorMixin and SeamLayout: settings/layout holder scaffolding. These do not yet generate a finite cube world.
+- NoiseBasedChunkGeneratorMixin and SeamLayout: settings/layout holder scaffolding; SeamLayout now exposes settings-derived rounded bounds and point/chunk-column queries. These are not yet connected to terrain generation.
 
 ## Not completed
 
