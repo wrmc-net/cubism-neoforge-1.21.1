@@ -2,13 +2,17 @@ package dev.cubism.core;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Bedrock that grows heavy cores into adjacent air, like budding amethyst grows buds. */
+/**
+ * Bedrock that slowly grows luminous Core Crystals into adjacent air.
+ * The growth tick is deliberately rare, and the particles provide feedback
+ * when the block successfully creates a crystal.
+ */
 public final class BuddingBedrockBlock extends Block {
     public static final int GROWTH_CHANCE = 40;
 
@@ -21,9 +25,23 @@ public final class BuddingBedrockBlock extends Block {
         if (random.nextInt(GROWTH_CHANCE) != 0) {
             return;
         }
+
         BlockPos target = pos.relative(Direction.values()[random.nextInt(6)]);
-        if (level.getBlockState(target).isAir()) {
-            level.setBlockAndUpdate(target, Blocks.HEAVY_CORE.defaultBlockState());
+        if (!level.getBlockState(target).isAir()) {
+            return;
         }
+
+        level.setBlockAndUpdate(target, CoreBlocks.CORE_CRYSTAL.get().defaultBlockState());
+        level.sendParticles(
+            ParticleTypes.END_ROD,
+            target.getX() + 0.5,
+            target.getY() + 0.5,
+            target.getZ() + 0.5,
+            8,
+            0.2,
+            0.2,
+            0.2,
+            0.015
+        );
     }
 }
