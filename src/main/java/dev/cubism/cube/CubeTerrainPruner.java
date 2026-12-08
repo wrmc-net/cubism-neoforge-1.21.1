@@ -3,6 +3,7 @@ package dev.cubism.cube;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.ChunkPos;
 
 /**
@@ -15,6 +16,7 @@ import net.minecraft.world.level.ChunkPos;
  */
 public final class CubeTerrainPruner {
     private static final int CHUNK_SIZE = 16;
+    private static final int SECTION_SIZE = 16;
 
     private CubeTerrainPruner() {
     }
@@ -40,35 +42,54 @@ public final class CubeTerrainPruner {
     /**
      * Removes base-noise blocks whose centers fall outside the rounded cube.
      *
-     * <p>Chunks wholly inside the convex rounded cube are left untouched. Only
-     * boundary chunks need the per-block check.
+     * <p>Only non-empty sections are visited. The previous whole-chunk scan
+     * examined every block position across the full 640-block dimension height
+     * for every intersecting chunk, even though most sections contain only air.
+     * That made initial world creation spend an unreasonable amount of time in
+     * synchronous chunk generation. Section-level convexity checks also avoid
+     * scanning sections wholly inside the planet.
      *
      * @return number of non-air blocks replaced with air
      */
     public static int prune(ChunkAccess chunk, CubeWorldBounds bounds) {
-        if (!intersects(chunk, bounds) || isFullyInside(chunk, bounds)) {
+        if (!intersects(chunk, bounds)) {
             return 0;
         }
 
         ChunkPos chunkPos = chunk.getPos();
         int minX = chunkPos.getMinBlockX();
         int minZ = chunkPos.getMinBlockZ();
-        int minY = chunk.getMinBuildHeight();
-        int maxY = minY + chunk.getHeight();
+        int minBuildY = chunk.getMinBuildHeight();
+        LevelChunkSection[] sections = chunk.getSections();
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
         int removed = 0;
 
-        for (int y = minY; y < maxY; y++) {
-            for (int z = minZ; z < minZ + CHUNK_SIZE; z++) {
-                for (int x = minX; x < minX + CHUNK_SIZE; x++) {
-                    if (bounds.contains(x + 0.5, y + 0.5, z + 0.5)) {
-                        continue;
-                    }
+        for (int sectionIndex = 0; sectionIndex < sections.length; sectionIndex++) {
+            LevelChunkSection section = sections[sectionIndex];
+            if (section.hasOnlyAir()) {
+                continue;
+            }
 
-                    cursor.set(x, y, z);
-                    if (!chunk.getBlockState(cursor).isAir()) {
-                        chunk.setBlockState(cursor, Blocks.AIR.defaultBlockState(), false);
-                        removed++;
+            int sectionMinY = minBuildY + sectionIndex * SECTION_SIZE;
+            if (isSectionFullyInside(minX, minZ, sectionMinY, bounds)) {
+                continue;
+            }
+
+            for (int localY = 0; localY < SECTION_SIZE; localY++) {
+                int y = sectionMinY + localY;
+                for (int localZ = 0; localZ < CHUNK_SIZE; localZ++) {
+                    int z = minZ + localZ;
+                    for (int localX = 0; localX < CHUNK_SIZE; localX++) {
+                        int x = minX + localX;
+                        if (bounds.contains(x + 0.5, y + 0.5, z + 0.5)) {
+                            continue;
+                        }
+
+                        cursor.set(x, y, z);
+                        if (!chunk.getBlockState(cursor).isAir()) {
+                            chunk.setBlockState(cursor, Blocks.AIR.defaultBlockState(), false);
+                            removed++;
+                        }
                     }
                 }
             }
@@ -78,17 +99,21 @@ public final class CubeTerrainPruner {
     }
 
     /**
-     * A rounded cube is convex, so if all eight corners of a chunk's
+     * A rounded cube is convex, so if all eight corners of a section's
      * block-center bounding box are inside it, every block center is inside.
      */
-    private static boolean isFullyInside(ChunkAccess chunk, CubeWorldBounds bounds) {
-        ChunkPos pos = chunk.getPos();
-        double minX = pos.getMinBlockX() + 0.5;
-        double maxX = pos.getMinBlockX() + CHUNK_SIZE - 0.5;
-        double minZ = pos.getMinBlockZ() + 0.5;
-        double maxZ = pos.getMinBlockZ() + CHUNK_SIZE - 0.5;
-        double minY = chunk.getMinBuildHeight() + 0.5;
-        double maxY = chunk.getMinBuildHeight() + chunk.getHeight() - 0.5;
+    private static boolean isSectionFullyInside(
+        int minChunkX,
+        int minChunkZ,
+        int minSectionY,
+        CubeWorldBounds bounds
+    ) {
+        double minX = minChunkX + 0.5;
+        double maxX = minChunkX + CHUNK_SIZE - 0.5;
+        double minY = minSectionY + 0.5;
+        double maxY = minSectionY + SECTION_SIZE - 0.5;
+        double minZ = minChunkZ + 0.5;
+        double maxZ = minChunkZ + CHUNK_SIZE - 0.5;
 
         return bounds.contains(minX, minY, minZ)
             && bounds.contains(minX, minY, maxZ)
