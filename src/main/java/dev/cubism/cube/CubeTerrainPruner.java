@@ -83,9 +83,6 @@ public final class CubeTerrainPruner {
                             continue;
                         }
 
-                        int localX = x - minX;
-                        int localY = y - sectionMinY;
-                        int localZ = z - minZ;
                         if (!section.getBlockState(localX, localY, localZ).isAir()) {
                             // fillFromNoise locks every section before invoking doFill.
                             // Use the section's unlocked write path rather than
