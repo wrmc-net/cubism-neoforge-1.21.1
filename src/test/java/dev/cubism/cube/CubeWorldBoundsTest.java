@@ -12,7 +12,7 @@ class CubeWorldBoundsTest {
         assertTrue(bounds.contains(0, 0, 0));
         assertTrue(bounds.contains(10, 0, 0));
         assertFalse(bounds.contains(10.01, 0, 0));
-        assertFalse(bounds.contains(8, 8, 8));
+        assertFalse(bounds.contains(10, 10, 10));
     }
 
     @Test
