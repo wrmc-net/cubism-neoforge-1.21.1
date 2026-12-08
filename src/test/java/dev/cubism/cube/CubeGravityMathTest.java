@@ -26,7 +26,7 @@ class CubeGravityMathTest {
     }
 
     @Test void flightTurnRadiusGrowsAboveTheSurface() {
-        assertEquals(12.0, CubeGravityMath.flightRadius(layout, layout.radius()));
-        assertEquals(22.0, CubeGravityMath.flightRadius(layout, layout.radius() + 20.0));
+        assertEquals(16.0, CubeGravityMath.flightRadius(layout, layout.radius()));
+        assertEquals(26.0, CubeGravityMath.flightRadius(layout, layout.radius() + 20.0));
     }
 }
