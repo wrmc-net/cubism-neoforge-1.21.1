@@ -30,8 +30,8 @@ public final class CubeTerrainPruner {
         int minY = chunk.getMinBuildHeight();
         int maxY = minY + chunk.getHeight();
         return bounds.chunkIntersects(
-            chunkPos.getMinBlockX(),
-            chunkPos.getMinBlockZ(),
+            chunkPos.x,
+            chunkPos.z,
             CHUNK_SIZE,
             minY,
             maxY
