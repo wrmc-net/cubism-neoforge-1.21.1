@@ -69,9 +69,16 @@ neoForge {
     }
 }
 
-dependencies {
-    // Include compiled client classes in the mod artifact/run classpath.
-    implementation sourceSets.client.output
+// Package the isolated client source set without making the common source set
+// depend on it. The client source set already compiles against main.output;
+// adding client.output to main's implementation configuration would create
+// a compileJava -> compileClientJava -> compileJava task cycle.
+tasks.named('jar', Jar) {
+    from sourceSets.client.output
+}
+
+tasks.named('sourcesJar', Jar) {
+    from sourceSets.client.allSource
 }
 
 processResources {
