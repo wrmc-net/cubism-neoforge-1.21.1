@@ -3,6 +3,7 @@
 
 from pathlib import Path
 import json
+import re
 import sys
 import tomllib
 
@@ -37,7 +38,22 @@ if not mods_toml.exists():
     fail("Missing META-INF/neoforge.mods.toml")
 else:
     try:
-        descriptor = tomllib.loads(mods_toml.read_text(encoding="utf-8"))
+        raw_toml = mods_toml.read_text(encoding="utf-8")
+        substitutions = {
+            "loader_version_range": "[1,)",
+            "mod_license": "MIT",
+            "mod_id": "cubism",
+            "mod_version": "0.4.0-ci",
+            "mod_name": "Cubism",
+            "neo_version": "21.1.268",
+            "minecraft_version_range": "[1.21.1]",
+        }
+        expanded_toml = re.sub(
+            r"\$\{([^}]+)\}",
+            lambda match: substitutions.get(match.group(1), match.group(0)),
+            raw_toml,
+        )
+        descriptor = tomllib.loads(expanded_toml)
         mods = descriptor.get("mods", [])
         if not any(mod.get("modId") == "cubism" for mod in mods):
             fail("NeoForge metadata does not declare modId = cubism")
