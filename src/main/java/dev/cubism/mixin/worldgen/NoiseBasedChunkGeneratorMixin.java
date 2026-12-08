@@ -3,6 +3,7 @@ package dev.cubism.mixin.worldgen;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.cubism.worldgen.CubeSettings;
+import dev.cubism.cube.SeamLayout;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
@@ -32,6 +33,9 @@ public abstract class NoiseBasedChunkGeneratorMixin implements CubeSettings.Hold
     @Unique
     private CubeSettings cubism$settings;
 
+    @Unique
+    private volatile SeamLayout cubism$layout;
+
     @Inject(method = "<clinit>", at = @At("TAIL"))
     private static void cubism$extendCodec(CallbackInfo callback) {
         CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
@@ -55,5 +59,26 @@ public abstract class NoiseBasedChunkGeneratorMixin implements CubeSettings.Hold
     @Override
     public void cubism$setSettings(CubeSettings settings) {
         this.cubism$settings = settings;
+        this.cubism$layout = null;
+    }
+
+    @Override
+    public SeamLayout cubism$getLayout() {
+        SeamLayout layout = this.cubism$layout;
+        if (layout == null && this.cubism$settings != null) {
+            synchronized (this) {
+                layout = this.cubism$layout;
+                if (layout == null) {
+                    layout = new SeamLayout(this.cubism$settings);
+                    this.cubism$layout = layout;
+                }
+            }
+        }
+        return layout;
+    }
+
+    @Override
+    public void cubism$setLayout(SeamLayout layout) {
+        this.cubism$layout = layout;
     }
 }
