@@ -22,12 +22,12 @@ This is an **in-progress partial port**. The NeoForge mod builds and has been la
 - CubeFaceLayout: six-face transforms, rotations, storage offsets, seam adjacency, and crossing math.
 - CubeGravityMath: rounded-cube gravity field calculations.
 - CubeSettings: per-noise-generator codec for cube diameter, edge rounding, and spawn face.
-- NoiseBasedChunkGeneratorMixin and SeamLayout: settings/layout holder scaffolding; SeamLayout now exposes settings-derived rounded bounds and point/chunk-column queries. These are not yet connected to terrain generation.
+- NoiseBasedChunkGeneratorMixin and SeamLayout: settings/layout holder plus a base-noise generation hook. The `doFill` hook skips fully external chunks and clips boundary-chunk noise output against the rounded-cube bounds. Later generation stages are not yet bounded.
 
 ## Not completed
 
 - No selectable Cubism world preset/dimension is active.
-- No rounded cube terrain is currently generated; the bounds math is not yet connected to chunk generation.
+- The base noise-fill stage is now bounded for generators carrying `cubism` settings. This is only the first terrain-generation stage: carvers, surface rules, structures, biome decoration, and world-preset selection are not yet integrated.
 - Budding Bedrock is not naturally placed because core-cavern worldgen is not ported.
 - Seam-aware storage, block/fluid/redstone updates, lighting, chunk tracking, and space-region handling are incomplete.
 - Gravity math is not connected to player/entity movement or camera rotation.
@@ -36,7 +36,7 @@ This is an **in-progress partial port**. The NeoForge mod builds and has been la
 
 ## Next feature
 
-**Finite rounded cube terrain:** connect CubeWorldBounds and the per-generator CubeSettings to the actual chunk-generation path. The first acceptance target is that a Cubism-configured generator produces terrain only inside the rounded cube while vanilla generators remain unchanged. Then expose the generator through a selectable world preset and validate terrain, edges, corners, spawn, save/reload, and distant chunk requests.
+**Finite rounded cube terrain:** extend the new base-noise boundary hook to carvers, surface rules, structures, and decoration; then expose a selectable Cubism world preset and validate terrain, edges, corners, spawn, save/reload, and distant chunk requests. Vanilla generators without `cubism` settings continue through the original path.
 
 ## Build and test
 
