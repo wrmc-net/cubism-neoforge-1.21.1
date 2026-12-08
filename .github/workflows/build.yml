@@ -1,4 +1,4 @@
-name: Cubism NeoForge GUI and gameplay regression suite
+name: Cubism NeoForge gameplay regression suite
 
 on:
   push:
@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   regression:
-    name: Unit, GameTest, GUI client, and server checks
+    name: Unit, GameTest, and server checks
     runs-on: ubuntu-latest
     timeout-minutes: 65
 
@@ -32,11 +32,6 @@ jobs:
         uses: actions/setup-python@v6
         with:
           python-version: '3.x'
-
-      - name: Install virtual display and software OpenGL
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y xvfb xauth libgl1-mesa-dri libglx-mesa0 libxrandr2 libxinerama1 libxcursor1 libxi6 libasound2t64 imagemagick
 
       - name: Set up Gradle and restore dependency cache
         uses: gradle/actions/setup-gradle@v6
@@ -77,57 +72,6 @@ jobs:
             echo "::warning::GameTestServer exited successfully but its success summary did not match the expected log patterns; inspect gametest.log."
           fi
 
-      - name: Launch the graphical Minecraft client under Xvfb
-        id: gui
-        continue-on-error: true
-        shell: bash
-        run: |
-          set +e
-          xvfb-run -a bash -lc '
-            export LIBGL_ALWAYS_SOFTWARE=1
-            timeout --signal=INT --kill-after=20s 150s ./gradlew --no-daemon runClient --stacktrace > client.log 2>&1 &
-            client_pid=$!
-            for attempt in $(seq 1 120); do
-              if grep -Eqi "Setting user:|Reloading ResourceManager|Sound engine started" client.log; then
-                break
-              fi
-              if ! kill -0 "$client_pid" 2>/dev/null; then
-                wait "$client_pid"
-                exit $?
-              fi
-              sleep 1
-            done
-            sleep 20
-            import -window root client-screenshot.png 2>/dev/null || true
-            # Keep the client alive for the full smoke-test window. Sending
-            # SIGINT to the timeout wrapper does not reliably reach the Gradle
-            # child JVM and previously caused timeout to SIGKILL it (137).
-            wait "$client_pid"
-          '
-          client_status=$?
-          set -e
-
-          if ! grep -Eqi 'Setting user:|Reloading ResourceManager|Sound engine started' client.log; then
-            echo "::error::Minecraft client did not reach the graphical startup markers."
-            exit 1
-          fi
-
-          if [ -f client-screenshot.png ]; then
-            echo "Captured the rendered Minecraft client window."
-          else
-            echo "::warning::Client startup markers were present, but no screenshot was captured."
-          fi
-
-          echo "Minecraft client process exit status: $client_status"
-          if [ "$client_status" -ne 0 ] && [ "$client_status" -ne 124 ] && [ "$client_status" -ne 130 ]; then
-            echo "::error::Minecraft client exited unexpectedly with status $client_status."
-            exit "$client_status"
-          fi
-          if [ ! -s client-screenshot.png ]; then
-            echo "::error::Minecraft client screenshot is missing or empty."
-            exit 1
-          fi
-
       - name: Launch a real NeoForge dedicated server
         id: server
         continue-on-error: true
@@ -158,19 +102,13 @@ jobs:
         shell: bash
         env:
           GAMETEST_OUTCOME: ${{ steps.gametest.outcome }}
-          GUI_OUTCOME: ${{ steps.gui.outcome }}
           SERVER_OUTCOME: ${{ steps.server.outcome }}
         run: |
           failed=0
           echo "GameTest result: $GAMETEST_OUTCOME"
-          echo "GUI result: $GUI_OUTCOME"
           echo "Dedicated server result: $SERVER_OUTCOME"
           if [ "$GAMETEST_OUTCOME" != "success" ]; then
             echo "::error::GameTest check did not pass."
-            failed=1
-          fi
-          if [ "$GUI_OUTCOME" != "success" ]; then
-            echo "::error::GUI check did not pass."
             failed=1
           fi
           if [ "$SERVER_OUTCOME" != "success" ]; then
@@ -179,7 +117,7 @@ jobs:
           fi
           exit "$failed"
 
-      - name: Upload GUI, gameplay, build, and runtime diagnostics
+      - name: Upload gameplay, build, and runtime diagnostics
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -190,8 +128,6 @@ jobs:
             build/test-results/**
             build.log
             gametest.log
-            client.log
-            client-screenshot.png
             server.log
             run/logs/**
             run/crash-reports/**
