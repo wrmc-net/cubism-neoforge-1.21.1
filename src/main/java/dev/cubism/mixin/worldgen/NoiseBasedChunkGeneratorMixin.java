@@ -2,12 +2,17 @@ package dev.cubism.mixin.worldgen;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import dev.cubism.worldgen.CubeSettings;
+import dev.cubism.cube.CubeTerrainPruner;
 import dev.cubism.cube.SeamLayout;
+import dev.cubism.worldgen.CubeSettings;
 import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.Blender;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
+import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.StructureManager;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Mutable;
@@ -16,13 +21,13 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.Optional;
 
 /**
- * Adds the persistent {@code cubism} object to the vanilla noise-generator
- * codec. This is the bridge that lets a world preset carry its cube size and
- * face settings into the actual generator instance.
+ * Adds persistent cube settings to the vanilla noise-generator codec and
+ * applies those settings to the base noise terrain fill.
  */
 @Mixin(NoiseBasedChunkGenerator.class)
 public abstract class NoiseBasedChunkGeneratorMixin implements CubeSettings.Holder {
@@ -50,6 +55,46 @@ public abstract class NoiseBasedChunkGeneratorMixin implements CubeSettings.Hold
             ((CubeSettings.Holder) (Object) generator).cubism$setSettings(cube.orElse(null));
             return generator;
         })));
+    }
+
+    /**
+     * Avoid running the expensive vanilla noise sampler for chunks whose
+     * block-cell centers cannot intersect this generator's rounded cube.
+     */
+    @Inject(method = "doFill", at = @At("HEAD"), cancellable = true)
+    private void cubism$skipOutsideChunks(
+        Blender blender,
+        StructureManager structureManager,
+        RandomState random,
+        ChunkAccess chunk,
+        int minCellY,
+        int cellCountY,
+        CallbackInfoReturnable<ChunkAccess> callback
+    ) {
+        SeamLayout layout = SeamLayout.of((NoiseBasedChunkGenerator) (Object) this);
+        if (layout != null && !CubeTerrainPruner.intersects(chunk, layout.bounds())) {
+            callback.setReturnValue(chunk);
+        }
+    }
+
+    /**
+     * Clip only the base noise output. Later worldgen stages (carvers,
+     * surface rules, structures, and decoration) will receive separate guards.
+     */
+    @Inject(method = "doFill", at = @At("RETURN"))
+    private void cubism$clipBaseNoiseToCube(
+        Blender blender,
+        StructureManager structureManager,
+        RandomState random,
+        ChunkAccess chunk,
+        int minCellY,
+        int cellCountY,
+        CallbackInfoReturnable<ChunkAccess> callback
+    ) {
+        SeamLayout layout = SeamLayout.of((NoiseBasedChunkGenerator) (Object) this);
+        if (layout != null) {
+            CubeTerrainPruner.prune(callback.getReturnValue(), layout.bounds());
+        }
     }
 
     @Override
