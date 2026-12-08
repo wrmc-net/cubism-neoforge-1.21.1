@@ -62,6 +62,9 @@ neoForge {
         gameTestServer {
             type = 'gameTestServer'
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            // Let Gradle collect the GameTestServer exit status instead of
+            // terminating the Gradle process before it can report failures.
+            setForceExit false
         }
         data {
             data()
