@@ -1,4 +1,4 @@
-name: NeoForge build
+name: NeoForge build and runtime smoke test
 
 on:
   push:
@@ -13,8 +13,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
-    name: Build Minecraft 1.21.1 mod
+  build-and-server-test:
+    name: Build and launch Minecraft 1.21.1 server
     runs-on: ubuntu-latest
     timeout-minutes: 45
 
@@ -36,21 +36,52 @@ jobs:
           java --version
           ./gradlew --version
 
-      - name: Build mod and retain console output
+      - name: Build mod
         shell: bash
         run: |
           set -o pipefail
           ./gradlew --no-daemon clean build --stacktrace 2>&1 | tee build.log
 
-      - name: Upload JARs and build diagnostics
+      - name: Prepare dedicated server EULA
+        run: |
+          mkdir -p run
+          printf 'eula=true\n' > run/eula.txt
+
+      - name: Launch a real NeoForge dedicated server
+        shell: bash
+        run: |
+          set +e
+          timeout --signal=INT --kill-after=20s 180s ./gradlew --no-daemon runServer --stacktrace 2>&1 | tee server.log
+          server_status=${PIPESTATUS[0]}
+          set -e
+
+          if ! grep -q 'Done (' server.log; then
+            echo "::error::Minecraft dedicated server did not reach its startup-complete message (Done)."
+            exit 1
+          fi
+
+          if ! grep -qi 'cubism' server.log; then
+            echo "::error::Minecraft started, but the server log did not contain evidence of the Cubism mod."
+            exit 1
+          fi
+
+          echo "Minecraft reached the Done startup message and the Cubism mod appeared in the server log."
+          if [ "$server_status" -ne 124 ] && [ "$server_status" -ne 130 ] && [ "$server_status" -ne 0 ]; then
+            echo "::warning::Server process exited with status $server_status after startup."
+          fi
+
+      - name: Upload build and runtime diagnostics
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: cubism-neoforge-build-${{ github.run_number }}
+          name: cubism-neoforge-runtime-test-${{ github.run_number }}
           path: |
             build/libs/*.jar
             build/reports/**
             build/test-results/**
             build.log
+            server.log
+            run/logs/**
+            run/crash-reports/**
           if-no-files-found: warn
           retention-days: 14
