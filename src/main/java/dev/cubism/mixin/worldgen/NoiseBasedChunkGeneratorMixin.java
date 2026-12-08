@@ -97,6 +97,42 @@ public abstract class NoiseBasedChunkGeneratorMixin implements CubeSettings.Hold
         }
     }
 
+    /**
+     * Outside chunks must not be populated by later terrain stages either.
+     * The base-noise skip alone is insufficient: carvers and surface rules
+     * can still write blocks into a chunk whose noise fill was skipped.
+     */
+    @Inject(method = "applyCarvers", at = @At("HEAD"), cancellable = true)
+    private void cubism$skipOutsideCarvers(
+        net.minecraft.server.level.WorldGenRegion level,
+        long seed,
+        RandomState random,
+        net.minecraft.world.level.biome.BiomeManager biomeManager,
+        StructureManager structureManager,
+        ChunkAccess chunk,
+        net.minecraft.world.level.levelgen.GenerationStep.Carving step,
+        CallbackInfo callback
+    ) {
+        SeamLayout layout = SeamLayout.of((NoiseBasedChunkGenerator) (Object) this);
+        if (layout != null && !CubeTerrainPruner.intersects(chunk, layout.bounds())) {
+            callback.cancel();
+        }
+    }
+
+    @Inject(method = "buildSurface", at = @At("HEAD"), cancellable = true)
+    private void cubism$skipOutsideSurface(
+        net.minecraft.server.level.WorldGenRegion level,
+        StructureManager structureManager,
+        RandomState random,
+        ChunkAccess chunk,
+        CallbackInfo callback
+    ) {
+        SeamLayout layout = SeamLayout.of((NoiseBasedChunkGenerator) (Object) this);
+        if (layout != null && !CubeTerrainPruner.intersects(chunk, layout.bounds())) {
+            callback.cancel();
+        }
+    }
+
     @Override
     public CubeSettings cubism$getSettings() {
         return this.cubism$settings;
