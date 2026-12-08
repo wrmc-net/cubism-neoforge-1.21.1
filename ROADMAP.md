@@ -25,7 +25,8 @@ This roadmap tracks the backport from a loadable NeoForge project to a playable 
 - [x] Cube-world bounds model and chunk-column intersection math.
 - [x] Per-generator cube settings codec and runtime layout holder scaffold.
 - [x] Expose each generator layout's rounded bounds and point/chunk-column queries.
-- [ ] Connect bounds to actual chunk generation so terrain exists only inside the rounded cube.
+- [x] Connect rounded-cube bounds to the base `NoiseBasedChunkGenerator` noise-fill stage; fully external chunks skip noise filling and boundary chunks are clipped.
+- [ ] Apply the same boundary to carvers, surface rules, structures, and biome decoration.
 - [ ] Register and expose a selectable Cubism world preset/dimension.
 - [ ] Generate terrain and validate the six faces, edges, corners, world border, spawn, save/reload, and distant chunk requests.
 - [ ] Keep vanilla world generation unchanged when Cubism settings are absent.
@@ -70,4 +71,4 @@ This roadmap tracks the backport from a loadable NeoForge project to a playable 
 
 ## Current focus
 
-**M2: connect the existing rounded cube bounds to real chunk generation.** The math and per-generator settings scaffolding exist, but no selectable cube world or finite cube terrain is currently playable.
+**M2: finish the finite rounded cube world.** The per-generator settings now gate the base noise-fill stage: chunks outside the cube skip noise generation, and boundary chunks are clipped. This is not yet a fully finite generation pipeline: carvers, surface rules, structures, decoration, and world-preset selection remain outstanding.
