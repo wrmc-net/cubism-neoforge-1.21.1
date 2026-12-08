@@ -2,34 +2,44 @@
 
 ## Current state
 
-This is an **in-progress, non-playable partial port**. It is no longer just an empty scaffold: the NeoForge build, mod bootstrap, registry-key declarations, optional-mod mixin plugin and the version-independent cube math are present. The gameplay systems which make Cubism a cube planet have not yet been migrated.
+This is an **in-progress partial port**. The NeoForge mod builds and has been launched in Minecraft 1.21.1. A player has entered a world, placed Budding Bedrock and Core Crystal, and manually confirmed that Budding Bedrock grows Core Crystal into adjacent air when random ticks are accelerated. This is the first manually verified gameplay feature; it does **not** mean the cube-planet world is playable yet.
 
-## Completed
+## Completed and verified
 
 - NeoForge ModDevGradle target: Minecraft 1.21.1, NeoForge 21.1.268, Java 21.
-- `META-INF/neoforge.mods.toml` replaces `fabric.mod.json`.
-- `CubismMod` uses NeoForge `@Mod` and 1.21.1 `ResourceLocation` / `ResourceKey` APIs for the cube world preset, dimension type, noise settings and core feature keys.
-- `CompatMixinPlugin` uses NeoForge `ModList.get().isLoaded(...)` rather than Fabric Loader.
-- `CoreBlocks` registers the budding bedrock block/item using NeoForge `DeferredRegister`; the block random tick can grow `minecraft:heavy_core` into adjacent air. It is inserted into the Natural Blocks tab. The blockstate, block/item models, localization key and original texture are included.
-- A separate `client` source set is configured using ModDevGradle's `addModdingDependenciesTo` API.
-- `CubePlanetMath` has been ported without Minecraft dependencies. It compiles with `javac --release 21`; local smoke checks passed for cube radius/center, storage minY, depth-map round trips, signed distance and rounded surface point.
-- `CubeFaceLayout` now implements the version-independent face rotation matrices, block-coordinate transforms, region offsets, wedge ownership, seam motion and crossing-face calculation. It compiles with Java 21 and passed sampled round-trip/motion/adjacency/crossing checks.
-- `CubeGravityMath` ports the upstream rounded cube-face gravity field as a Minecraft-independent utility: the 2.5-power rounded-box normal, smooth edge turn, straight-down fast path, minimum turn radius and wider flight radius. Entity movement, camera rotation and the space/exosphere hand-off are still not integrated.
+- NeoForge mod entry point, metadata, registry keys, optional-mod mixin plugin, and isolated client source set.
+- JUnit coverage for portable cube geometry, face layout, gravity math, and rounded cube bounds.
+- Core Crystal registered as a block and item with blockstate, model, localization, creative-tab entry, and light level 9.
+- Budding Bedrock registered as a block and item; random ticks select an adjacent air block, place Core Crystal, and emit growth particles.
+- Core Crystal and Budding Bedrock both visually confirmed in a real Minecraft 1.21.1 world.
+- Budding Bedrock growth manually confirmed in a real world using accelerated random ticks.
+- CI has a build workflow and a gameplay regression workflow covering source/resource validation, unit tests, NeoForge GameTests, dedicated-server startup, and JAR packaging. Graphical GUI automation was intentionally removed; client rendering is checked manually.
+
+## Implemented foundations, not yet wired into playable cube gameplay
+
+- CubePlanetMath: radius/center, crust depth mapping, rounded-cube signed distance, and surface-point math.
+- CubeWorldBounds: rounded-cube containment and chunk-column intersection queries.
+- CubeFaceLayout: six-face transforms, rotations, storage offsets, seam adjacency, and crossing math.
+- CubeGravityMath: rounded-cube gravity field calculations.
+- CubeSettings: per-noise-generator codec for cube diameter, edge rounding, and spawn face.
+- NoiseBasedChunkGeneratorMixin and SeamLayout: settings/layout holder scaffolding. These do not yet generate a finite cube world.
 
 ## Not completed
 
-No cube world preset is active yet. Budding Bedrock is available as registered content but is not naturally generated until the core cavern feature is ported. The new gravity math is not yet connected to player or entity movement. The Minecraft-facing `SeamLayout` adapter (chunk/storage access, space region, chunk tickets and game-world hooks), seam block updates, light propagation, gravity/entity integration, custom worldgen, structures, networking, client rendering, UI, custom items/effects and upstream mixins are not yet ported. No original mixin config is enabled, avoiding the unsafe use of 26.3 mixin targets on 1.21.1.
+- No selectable Cubism world preset/dimension is active.
+- No rounded cube terrain is currently generated; the bounds math is not yet connected to chunk generation.
+- Budding Bedrock is not naturally placed because core-cavern worldgen is not ported.
+- Seam-aware storage, block/fluid/redstone updates, lighting, chunk tracking, and space-region handling are incomplete.
+- Gravity math is not connected to player/entity movement or camera rotation.
+- Structures, full worldgen, networking, client planet/sky rendering, UI, remaining items/effects, and most upstream mixins remain unported.
+- No claim is made that the full upstream mod or its 207 mixins have been ported.
 
-## Upstream version and scope
+## Next feature
 
-At upstream commit `ef46097cfe7bd984fec61b95e38cc141ebae70ed`, the mod targets Minecraft 26.3, Fabric Loader 0.20.1, Fabric API 0.165.0+26.3 and Java 25. The tree has 301 Java files, 207 mixin classes, 11 mixin configuration files, 103 data-pack files and 22 asset files. There is no 1.21.1 branch/history snapshot to reuse; the current upstream roadmap lists the 1.21.1 backport and NeoForge support as future work.
+**Finite rounded cube terrain:** connect CubeWorldBounds and the per-generator CubeSettings to the actual chunk-generation path. The first acceptance target is that a Cubism-configured generator produces terrain only inside the rounded cube while vanilla generators remain unchanged. Then expose the generator through a selectable world preset and validate terrain, edges, corners, spawn, save/reload, and distant chunk requests.
 
-See [UPSTREAM_AUDIT.md](UPSTREAM_AUDIT.md) for the detailed scope and migration order.
+## Build and test
 
-## Build verification
+The current branch has produced a successful JAR build through GitHub Actions. The gameplay regression workflow also runs NeoForge GameTests and a dedicated server; check the latest Actions run for its final result. A successful JAR build is not the same as a successful GameTest run or manual client validation.
 
-- `CubePlanetMath.java` and `CubeFaceLayout.java`: compiled with Java 21 successfully.
-- `CubePlanetMath` and `CubeFaceLayout` local smoke checks: passed (including face transforms and cross-face motion).
-- TOML: expanded metadata parsed successfully.
-- Gradle 9.2.1: installed in the working environment from the supplied distribution ZIP; the project also now contains Gradle Wrapper scripts and JAR. `gradle --version` succeeds.
-- Full Gradle build attempted. It stops during plugin resolution because this environment cannot resolve `plugins.gradle.org` and cannot retrieve `net.neoforged.moddev:2.0.149`. Thus no NeoForge compilation has happened yet.
+See [ROADMAP.md](ROADMAP.md) for all milestones and acceptance goals, [TESTING.md](TESTING.md) for the test workflow, and [UPSTREAM_AUDIT.md](UPSTREAM_AUDIT.md) for upstream scope and migration notes.
