@@ -4,7 +4,8 @@
   "package": "dev.cubism.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "worldgen.NoiseBasedChunkGeneratorMixin"
+    "worldgen.NoiseBasedChunkGeneratorMixin",
+    "worldgen.ChunkGeneratorMixin"
   ],
   "injectors": {
     "defaultRequire": 1
