@@ -62,6 +62,8 @@ jobs:
           printf 'eula=true\n' > run/eula.txt
 
       - name: Run actual in-game NeoForge GameTests
+        id: gametest
+        continue-on-error: true
         shell: bash
         run: |
           set -o pipefail
@@ -72,6 +74,8 @@ jobs:
           fi
 
       - name: Launch the graphical Minecraft client under Xvfb
+        id: gui
+        continue-on-error: true
         shell: bash
         run: |
           set +e
@@ -114,6 +118,8 @@ jobs:
           fi
 
       - name: Launch a real NeoForge dedicated server
+        id: server
+        continue-on-error: true
         shell: bash
         run: |
           set +e
@@ -135,6 +141,32 @@ jobs:
           if [ "$server_status" -ne 124 ] && [ "$server_status" -ne 130 ] && [ "$server_status" -ne 0 ]; then
             echo "::warning::Server process exited with status $server_status after startup."
           fi
+
+      - name: Enforce all runtime test results
+        if: always()
+        shell: bash
+        env:
+          GAMETEST_OUTCOME: ${{ steps.gametest.outcome }}
+          GUI_OUTCOME: ${{ steps.gui.outcome }}
+          SERVER_OUTCOME: ${{ steps.server.outcome }}
+        run: |
+          failed=0
+          echo "GameTest result: $GAMETEST_OUTCOME"
+          echo "GUI result: $GUI_OUTCOME"
+          echo "Dedicated server result: $SERVER_OUTCOME"
+          if [ "$GAMETEST_OUTCOME" != "success" ]; then
+            echo "::error::GameTest check did not pass."
+            failed=1
+          fi
+          if [ "$GUI_OUTCOME" != "success" ]; then
+            echo "::error::GUI check did not pass."
+            failed=1
+          fi
+          if [ "$SERVER_OUTCOME" != "success" ]; then
+            echo "::error::Dedicated server check did not pass."
+            failed=1
+          fi
+          exit "$failed"
 
       - name: Upload GUI, gameplay, build, and runtime diagnostics
         if: always()
