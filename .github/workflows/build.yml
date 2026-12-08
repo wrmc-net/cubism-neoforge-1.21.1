@@ -1,4 +1,4 @@
-name: Cubism NeoForge regression suite
+name: Cubism NeoForge GUI and gameplay regression suite
 
 on:
   push:
@@ -14,9 +14,9 @@ concurrency:
 
 jobs:
   regression:
-    name: Unit, resource, build, and server regression tests
+    name: Unit, GameTest, GUI client, and server checks
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 65
 
     steps:
       - name: Check out source
@@ -32,6 +32,11 @@ jobs:
         uses: actions/setup-python@v6
         with:
           python-version: '3.x'
+
+      - name: Install virtual display and software OpenGL
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth libgl1-mesa-dri libglx-mesa0 libxrandr2 libxinerama1 libxcursor1 libxi6 libasound2t64 imagemagick
 
       - name: Set up Gradle and restore dependency cache
         uses: gradle/actions/setup-gradle@v6
@@ -56,6 +61,58 @@ jobs:
           mkdir -p run
           printf 'eula=true\n' > run/eula.txt
 
+      - name: Run actual in-game NeoForge GameTests
+        shell: bash
+        run: |
+          set -o pipefail
+          timeout --signal=INT --kill-after=20s 240s ./gradlew --no-daemon runGameTestServer --stacktrace 2>&1 | tee gametest.log
+
+          if ! grep -Eqi 'All.*tests.*passed|GameTest.*passed|0 failed' gametest.log; then
+            echo "::warning::GameTestServer exited successfully but its success summary did not match the expected log patterns; inspect gametest.log."
+          fi
+
+      - name: Launch the graphical Minecraft client under Xvfb
+        shell: bash
+        run: |
+          set +e
+          xvfb-run -a bash -lc '
+            export LIBGL_ALWAYS_SOFTWARE=1
+            timeout --signal=INT --kill-after=20s 150s ./gradlew --no-daemon runClient --stacktrace > client.log 2>&1 &
+            client_pid=$!
+            for attempt in $(seq 1 120); do
+              if grep -Eqi "Setting user:|Reloading ResourceManager|Sound engine started" client.log; then
+                break
+              fi
+              if ! kill -0 "$client_pid" 2>/dev/null; then
+                wait "$client_pid"
+                exit $?
+              fi
+              sleep 1
+            done
+            sleep 20
+            import -window root client-screenshot.png 2>/dev/null || true
+            kill -INT "$client_pid" 2>/dev/null || true
+            wait "$client_pid"
+          '
+          client_status=$?
+          set -e
+
+          if ! grep -Eqi 'Setting user:|Reloading ResourceManager|Sound engine started' client.log; then
+            echo "::error::Minecraft client did not reach the graphical startup markers."
+            exit 1
+          fi
+
+          if [ -f client-screenshot.png ]; then
+            echo "Captured the rendered Minecraft client window."
+          else
+            echo "::warning::Client startup markers were present, but no screenshot was captured."
+          fi
+
+          if [ "$client_status" -ne 0 ] && [ "$client_status" -ne 124 ] && [ "$client_status" -ne 130 ]; then
+            echo "::error::Minecraft client exited unexpectedly with status $client_status."
+            exit "$client_status"
+          fi
+
       - name: Launch a real NeoForge dedicated server
         shell: bash
         run: |
@@ -79,16 +136,19 @@ jobs:
             echo "::warning::Server process exited with status $server_status after startup."
           fi
 
-      - name: Upload regression diagnostics
+      - name: Upload GUI, gameplay, build, and runtime diagnostics
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: cubism-regression-${{ github.run_number }}
+          name: cubism-gui-gameplay-regression-${{ github.run_number }}
           path: |
             build/libs/*.jar
             build/reports/**
             build/test-results/**
             build.log
+            gametest.log
+            client.log
+            client-screenshot.png
             server.log
             run/logs/**
             run/crash-reports/**
