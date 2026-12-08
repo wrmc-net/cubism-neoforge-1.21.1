@@ -14,10 +14,11 @@ This is an **in-progress, non-playable partial port**. It is no longer just an e
 - A separate `client` source set is configured using ModDevGradle's `addModdingDependenciesTo` API.
 - `CubePlanetMath` has been ported without Minecraft dependencies. It compiles with `javac --release 21`; local smoke checks passed for cube radius/center, storage minY, depth-map round trips, signed distance and rounded surface point.
 - `CubeFaceLayout` now implements the version-independent face rotation matrices, block-coordinate transforms, region offsets, wedge ownership, seam motion and crossing-face calculation. It compiles with Java 21 and passed sampled round-trip/motion/adjacency/crossing checks.
+- `CubeGravityMath` ports the upstream rounded cube-face gravity field as a Minecraft-independent utility: the 2.5-power rounded-box normal, smooth edge turn, straight-down fast path, minimum turn radius and wider flight radius. Entity movement, camera rotation and the space/exosphere hand-off are still not integrated.
 
 ## Not completed
 
-No cube world preset is active yet. Budding Bedrock is available as registered content but is not naturally generated until the core cavern feature is ported. The Minecraft-facing `SeamLayout` adapter (chunk/storage access, space region, chunk tickets and game-world hooks), seam block updates, light propagation, gravity/entity integration, custom worldgen, structures, networking, client rendering, UI, custom items/effects and upstream mixins are not yet ported. No original mixin config is enabled, avoiding the unsafe use of 26.3 mixin targets on 1.21.1.
+No cube world preset is active yet. Budding Bedrock is available as registered content but is not naturally generated until the core cavern feature is ported. The new gravity math is not yet connected to player or entity movement. The Minecraft-facing `SeamLayout` adapter (chunk/storage access, space region, chunk tickets and game-world hooks), seam block updates, light propagation, gravity/entity integration, custom worldgen, structures, networking, client rendering, UI, custom items/effects and upstream mixins are not yet ported. No original mixin config is enabled, avoiding the unsafe use of 26.3 mixin targets on 1.21.1.
 
 ## Upstream version and scope
 
