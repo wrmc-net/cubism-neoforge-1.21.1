@@ -13,7 +13,7 @@ This is an **in-progress partial port**. The NeoForge mod builds and has been la
 - Budding Bedrock registered as a block and item; random ticks select an adjacent air block, place Core Crystal, and emit growth particles.
 - Core Crystal and Budding Bedrock both visually confirmed in a real Minecraft 1.21.1 world.
 - Budding Bedrock growth manually confirmed in a real world using accelerated random ticks.
-- CI has a build workflow and a gameplay regression workflow covering source/resource validation, unit tests, NeoForge GameTests, dedicated-server startup, and JAR packaging. Graphical GUI automation was intentionally removed; client rendering is checked manually.
+- CI covers source/resource validation, JUnit unit tests, dedicated-server startup, and JAR packaging. NeoForge GameTest execution and graphical GUI automation were intentionally removed from CI; client rendering and gameplay are checked manually.
 
 ## Implemented foundations, not yet wired into playable cube gameplay
 
@@ -40,6 +40,6 @@ This is an **in-progress partial port**. The NeoForge mod builds and has been la
 
 ## Build and test
 
-The current branch has produced a successful JAR build through GitHub Actions. The gameplay regression workflow also runs NeoForge GameTests and a dedicated server; check the latest Actions run for its final result. A successful JAR build is not the same as a successful GameTest run or manual client validation.
+The current branch has produced a successful JAR build through GitHub Actions. The regression workflow runs source/resource checks, unit tests, and a dedicated server smoke test; GameTests are not run. A successful JAR build is not the same as a successful GameTest run or manual client validation.
 
 See [ROADMAP.md](ROADMAP.md) for all milestones and acceptance goals, [TESTING.md](TESTING.md) for the test workflow, and [UPSTREAM_AUDIT.md](UPSTREAM_AUDIT.md) for upstream scope and migration notes.
