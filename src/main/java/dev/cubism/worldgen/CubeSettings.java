@@ -18,6 +18,8 @@ public record CubeSettings(int diameterChunks, int edgeRounding, Direction spawn
     public interface Holder {
         CubeSettings cubism$getSettings();
         void cubism$setSettings(CubeSettings settings);
+        dev.cubism.cube.SeamLayout cubism$getLayout();
+        void cubism$setLayout(dev.cubism.cube.SeamLayout layout);
     }
     public static final int MIN_DIAMETER_CHUNKS = 7;
     public static final int MAX_DIAMETER_CHUNKS = 62_500;
