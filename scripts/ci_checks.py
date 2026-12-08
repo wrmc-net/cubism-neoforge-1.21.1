@@ -67,6 +67,9 @@ required_resources = [
     "assets/cubism/models/item/budding_bedrock.json",
     "assets/cubism/lang/en_us.json",
     "assets/cubism/textures/block/budding_bedrock.png",
+    "assets/cubism/blockstates/core_crystal.json",
+    "assets/cubism/models/block/core_crystal.json",
+    "assets/cubism/models/item/core_crystal.json",
 ]
 for relative in required_resources:
     if not (resource_root / relative).is_file():
