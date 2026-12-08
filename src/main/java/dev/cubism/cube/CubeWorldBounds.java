@@ -64,6 +64,31 @@ public final class CubeWorldBounds {
         return contains(closestX, y, closestZ);
     }
 
+    /**
+     * Tests whether any block-cell center in a full chunk column and vertical
+     * interval can lie inside the planet. Y bounds are inclusive block-space
+     * limits; the query uses the first and last block centers.
+     */
+    public boolean chunkIntersects(int chunkX, int chunkZ, int chunkSize, int minY, int maxYExclusive) {
+        if (chunkSize <= 0) {
+            throw new IllegalArgumentException("chunkSize must be positive");
+        }
+        if (maxYExclusive <= minY) {
+            throw new IllegalArgumentException("maxYExclusive must be greater than minY");
+        }
+
+        double minX = (double) chunkX * chunkSize + 0.5;
+        double minZ = (double) chunkZ * chunkSize + 0.5;
+        double maxX = (double) chunkX * chunkSize + chunkSize - 0.5;
+        double maxZ = (double) chunkZ * chunkSize + chunkSize - 0.5;
+        double closestX = clamp(0.0, minX, maxX);
+        double closestZ = clamp(0.0, minZ, maxZ);
+        double firstY = minY + 0.5;
+        double lastY = maxYExclusive - 0.5;
+        double closestY = clamp(this.centerY, firstY, lastY);
+        return contains(closestX, closestY, closestZ);
+    }
+
     public double radius() {
         return this.radius;
     }
