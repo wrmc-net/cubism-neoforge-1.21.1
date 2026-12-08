@@ -7,7 +7,8 @@ This roadmap tracks the backport from a loadable NeoForge project to a playable 
 ## M0 — Port foundation
 - [x] NeoForge 1.21.1 / Java 21 project builds.
 - [x] Mod entry point, metadata, registries, and isolated client source set.
-- [x] CI source/resource validation, JUnit, GameTestServer, dedicated-server startup, and JAR packaging.
+- [x] CI source/resource validation, JUnit, dedicated-server startup, and JAR packaging.
+- [x] Remove flaky NeoForge GameTest execution from CI; rely on unit tests, server startup, and manual Minecraft validation.
 - [x] Manual Minecraft client launch and ordinary-world entry verified by a player.
 - [ ] Audit every retained mixin against 1.21.1; never enable unported upstream mixins.
 
@@ -62,7 +63,7 @@ This roadmap tracks the backport from a loadable NeoForge project to a playable 
 
 ## Validation policy
 
-- Automated: source/resource checks, JUnit, NeoForge GameTests, dedicated-server startup, and JAR build.
+- Automated: source/resource checks, JUnit, dedicated-server startup, and JAR build. NeoForge GameTests are deliberately not run because the current harness is unreliable.
 - Manual: launch the built JAR in Minecraft and exercise visible gameplay, rendering, world creation, and multiplayer behavior.
 - Graphical GUI automation was deliberately removed from CI. A successful compile or dedicated-server boot is not evidence that the client rendered correctly.
 - Do not mark a milestone complete until its acceptance checks have passed. Record the tested commit and any manual confirmation in the project status.
