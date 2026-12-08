@@ -11,7 +11,9 @@ public final class CoreBlockGameTests {
     private CoreBlockGameTests() {
     }
 
-    @GameTest(template = "empty")
+    // Explicitly use the vanilla empty template instead of implicitly looking
+    // for cubism:coreblockgametests/empty.nbt in the mod's resources.
+    @GameTest(template = "minecraft:empty")
     public static void buddingBedrockCanBePlaced(GameTestHelper helper) {
         var block = CoreBlocks.BUDDING_BEDROCK.get();
         var item = CoreBlocks.BUDDING_BEDROCK_ITEM.get();
