@@ -2,6 +2,7 @@ package dev.cubism.client.mixin.world;
 
 import dev.cubism.client.SeamChunkStorageAccess;
 import dev.cubism.client.SeamClient;
+import dev.cubism.client.render.SeamRenderer;
 import net.minecraft.client.multiplayer.ClientChunkCache;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.SectionPos;
@@ -77,6 +78,7 @@ public abstract class ClientChunkCacheMixin {
             LevelChunk chunk = storage.cubism$detachIfSeam(index, centerX, centerZ, this.cubism$storageRadius);
             if (chunk != null) {
                 this.cubism$seamChunks.put(cubism$key(chunk.getPos().toLong()), chunk);
+                SeamRenderer.onChunkLoaded(chunk.getPos());
             }
         }
 
@@ -86,6 +88,7 @@ public abstract class ClientChunkCacheMixin {
             ChunkPos pos = chunk.getPos();
             if (!SeamClient.isSeamChunk(pos.x, pos.z, centerX, centerZ, this.cubism$storageRadius)) {
                 iterator.remove();
+                SeamRenderer.onChunkDropped(pos);
                 storage.cubism$attach(chunk);
                 this.level.onChunkLoaded(pos);
             }
@@ -119,6 +122,7 @@ public abstract class ClientChunkCacheMixin {
         }
         chunk.replaceWithPacketData(buffer, heightmaps, blockEntities);
         this.level.onChunkLoaded(pos);
+        SeamRenderer.onChunkLoaded(pos);
         cir.setReturnValue(chunk);
     }
 
@@ -130,6 +134,7 @@ public abstract class ClientChunkCacheMixin {
         LevelChunk chunk = this.cubism$seamChunks.get(cubism$key(ChunkPos.asLong(chunkX, chunkZ)));
         if (chunk != null) {
             chunk.replaceBiomes(buffer);
+            SeamRenderer.onChunkLoaded(chunk.getPos());
         }
         ci.cancel();
     }
@@ -149,6 +154,7 @@ public abstract class ClientChunkCacheMixin {
         LevelChunk chunk = this.cubism$seamChunks.remove(cubism$key(pos.toLong()));
         if (chunk != null) {
             this.level.unload(chunk);
+            SeamRenderer.onChunkDropped(pos);
         }
     }
 }
