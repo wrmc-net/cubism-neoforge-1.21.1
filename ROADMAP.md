@@ -62,6 +62,7 @@ This roadmap tracks the backport from a loadable NeoForge project to a playable 
 - [ ] Verify deterministic generation and compatibility with existing saves.
 
 ## M6 — Client experience
+- [ ] Port neighbor-face chunk storage and folded seam rendering: keep off-screen face-strip chunks out of vanilla's flat view and draw them in the camera face's frame using the 90-degree face motions.
 - [ ] Port camera/gravity presentation, sky and planet rendering, particles, lighting, and sounds.
 - [ ] Port world creation/customization UI and player-facing controls.
 - [ ] Verify rendering and interaction on all six faces.
@@ -81,4 +82,4 @@ This roadmap tracks the backport from a loadable NeoForge project to a playable 
 
 ## Current focus
 
-**M3: validate the first coherent 1.21.1 density rewrite.** The density graph now rewrites vanilla noise, shifted noise, shift fields, and vertical gradients; applies the result to both terrain and biome climate sampling; and preserves the upright interpolation frame. Compile/unit tests and JAR packaging pass. Dedicated-server startup and, critically, manual Minecraft terrain continuity still need validation. Remaining upstream density node types and biome/feature seam folding are not complete.
+**M3: density rewrite did not resolve the visible slices.** The user tested the build in Minecraft and reported no improvement. The density rewrite compiles, but that is not evidence of correct six-face terrain. Inspection found the larger missing system: this port has no client-side seam chunk store or renderer, so the six upright X-strip regions are not folded into the camera face. Next: port the upstream neighbor-face chunk storage and 90-degree folded rendering before judging the visual result of the worldgen work.
