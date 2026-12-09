@@ -119,7 +119,7 @@ public abstract class ClientChunkCacheMixin {
         }
 
         ChunkPos pos = new ChunkPos(chunkX, chunkZ);
-        long key = cubism$key(pos.toLong());
+        long key = cubism$key(pos.pack());
         LevelChunk chunk = this.cubism$seamChunks.get(key);
         if (chunk == null) {
             chunk = new LevelChunk(this.level, pos);
@@ -135,7 +135,7 @@ public abstract class ClientChunkCacheMixin {
         if (!SeamClient.isSeamChunk(chunkX, chunkZ, this.cubism$centerX, this.cubism$centerZ, this.cubism$storageRadius)) {
             return;
         }
-        LevelChunk chunk = this.cubism$seamChunks.get(cubism$key(ChunkPos.asLong(chunkX, chunkZ)));
+        LevelChunk chunk = this.cubism$seamChunks.get(cubism$key(ChunkPos.pack(chunkX, chunkZ)));
         if (chunk != null) {
             chunk.replaceBiomes(buffer);
         }
@@ -145,7 +145,7 @@ public abstract class ClientChunkCacheMixin {
     @Inject(method = "getChunk(IILnet/minecraft/world/level/chunk/ChunkStatus;Z)Lnet/minecraft/world/level/chunk/LevelChunk;", at = @At("HEAD"), cancellable = true)
     private void cubism$getSeamChunk(int chunkX, int chunkZ, ChunkStatus status, boolean load, CallbackInfoReturnable<@Nullable LevelChunk> cir) {
         if (SeamClient.isSeamChunk(chunkX, chunkZ, this.cubism$centerX, this.cubism$centerZ, this.cubism$storageRadius)) {
-            LevelChunk chunk = this.cubism$seamChunks.get(cubism$key(ChunkPos.asLong(chunkX, chunkZ)));
+            LevelChunk chunk = this.cubism$seamChunks.get(cubism$key(ChunkPos.pack(chunkX, chunkZ)));
             if (chunk != null) {
                 cir.setReturnValue(chunk);
             }
@@ -154,7 +154,7 @@ public abstract class ClientChunkCacheMixin {
 
     @Inject(method = "drop", at = @At("HEAD"))
     private void cubism$dropSeamChunk(ChunkPos pos, CallbackInfo ci) {
-        LevelChunk chunk = this.cubism$seamChunks.remove(cubism$key(pos.toLong()));
+        LevelChunk chunk = this.cubism$seamChunks.remove(cubism$key(pos.pack()));
         if (chunk != null) {
             this.level.unload(chunk);
         }
