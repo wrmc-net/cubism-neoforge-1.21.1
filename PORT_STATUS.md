@@ -34,7 +34,7 @@ The branch now contains the first data-driven `cubism:cube` world preset, regist
 ## Not completed
 
 - The new Cubism world preset has not yet been verified in the actual world-creation UI or used to create a world. Do not treat it as playable until that manual check passes.
-- The base noise-fill stage is bounded for generators carrying `cubism` settings. This is only the first terrain-generation stage: carvers, surface rules, structures, and biome decoration are not yet integrated.
+- Six-face generation has been wired into the worldgen stages, but its density router still samples raw storage coordinates. The six surfaces therefore do not yet share a continuous cube-space noise field, and seam-folded features/block access are not implemented.
 - Budding Bedrock is not naturally placed because core-cavern worldgen is not ported.
 - Seam-aware storage, block/fluid/redstone updates, lighting, chunk tracking, and space-region handling are incomplete.
 - Gravity math is not connected to player/entity movement or camera rotation.
@@ -43,12 +43,12 @@ The branch now contains the first data-driven `cubism:cube` world preset, regist
 
 ## Next feature
 
-**M3: port the six-face storage and world-generation architecture.** The layout adapter now exposes upstream-compatible chunk queries, but the generator still samples vanilla density in the original coordinate frame and clips against the old rounded-cube bounds. The visible result is therefore still the single-surface prototype. The next substantial step is to port the density sampler coordinate transform and wedge-clearing path together; enabling only one of them would produce empty strips or incorrectly oriented terrain.
+**M3: first runtime six-face generation slice implemented; client verification pending.** The generator now runs terrain and later worldgen stages in all six upright face strips, retains temporary surrounding terrain for neighbor context, and clears blocks outside the owning wedge after decoration. The vanilla density router still samples raw storage coordinates, so terrain and climate continuity across faces is not implemented. The next step is adapting upstream's density-function coordinate rewrite to Minecraft 1.21.1 and applying it to the generator's `RandomState`.
 
 **Validate the selectable world preset, then complete the finite generation pipeline.** Confirm that the preset appears in Create World, creates a world, and starts without codec or registry errors. Then extend rounded-cube clipping to carvers, surface rules, structures, and biome decoration. Vanilla generators without `cubism` settings must continue through the original path.
 
 ## Build and test
 
-The current branch has produced a successful JAR build through GitHub Actions before the world-preset changes. The new changes require a fresh CI build. The regression workflow runs source/resource checks, unit tests, and a dedicated server smoke test; GameTests are not run. A successful JAR build is not the same as a successful manual client validation.
+The current six-face runtime changes require a fresh CI build and manual Minecraft client/world testing. A successful build or dedicated-server boot is not evidence that all six surfaces render or generate correctly. The regression workflow runs source/resource checks, unit tests, and a dedicated server smoke test; GameTests are not run. A successful JAR build is not the same as a successful manual client validation.
 
 See [ROADMAP.md](ROADMAP.md) for all milestones and acceptance goals, [TESTING.md](TESTING.md) for the test workflow, and [UPSTREAM_AUDIT.md](UPSTREAM_AUDIT.md) for upstream scope and migration notes.
