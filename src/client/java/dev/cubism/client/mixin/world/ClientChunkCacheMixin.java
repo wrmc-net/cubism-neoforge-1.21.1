@@ -1,6 +1,7 @@
 package dev.cubism.client.mixin.world;
 
 import dev.cubism.client.SeamChunkStorageAccess;
+import dev.cubism.client.mixin.accessor.ClientChunkCacheAccessor;
 import dev.cubism.client.SeamClient;
 import dev.cubism.client.render.SeamRenderer;
 import net.minecraft.client.multiplayer.ClientChunkCache;
