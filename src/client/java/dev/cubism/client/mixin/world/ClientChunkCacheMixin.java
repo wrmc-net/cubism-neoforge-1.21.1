@@ -31,7 +31,7 @@ import java.util.function.Consumer;
  * ClientChunkCache only has a square ring around the server's view center;
  * chunks outside that ring or in another face region need separate storage.
  */
-@Mixin(ClientChunkCache.class)
+@Mixin(value = ClientChunkCache.class, remap = false)
 public abstract class ClientChunkCacheMixin {
     @Shadow @Final ClientLevel level;
 
