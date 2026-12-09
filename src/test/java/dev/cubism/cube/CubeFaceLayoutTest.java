@@ -36,6 +36,22 @@ class CubeFaceLayoutTest {
         }
     }
 
+    @Test void wedgeGenerationFloorTracksTheLowestUsefulFaceSection() {
+        // Face UP occupies the first strip. Near its center, the wedge floor is
+        // lower than it is near the diagonal edge.
+        int centerFloor = layout.generationFloor(0, 15, 0, 15);
+        int edgeFloor = layout.generationFloor(112, 127, 0, 15);
+        assertTrue(centerFloor < edgeFloor);
+        assertEquals(0, Math.floorMod(centerFloor, 16));
+        assertEquals(0, Math.floorMod(edgeFloor, 16));
+    }
+
+    @Test void chunksOutsideEveryFaceStripAreMarkedEmpty() {
+        assertTrue(layout.emptyChunk(-32, -17, -32, -17));
+        assertFalse(layout.emptyChunk(0, 15, 0, 15));
+        assertEquals(Integer.MIN_VALUE, layout.generationFloor(-32, -17, -32, -17));
+    }
+
     @Test void invalidFaceIndicesAreRejected() {
         assertThrows(IndexOutOfBoundsException.class, () -> layout.offsetX(-1));
         assertThrows(IndexOutOfBoundsException.class, () -> layout.rotation(6));
