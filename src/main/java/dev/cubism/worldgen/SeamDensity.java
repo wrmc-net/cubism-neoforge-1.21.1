@@ -87,7 +87,7 @@ public final class SeamDensity {
 
         @Override
         public DensityFunction mapAll(Visitor visitor) {
-            return visitor.apply(new ToCube(this.input.mapAll(visitor), this.layout));
+            return visitor.apply(this);
         }
 
         @Override public double minValue() { return this.input.minValue(); }
@@ -134,7 +134,7 @@ public final class SeamDensity {
 
         @Override
         public DensityFunction mapAll(Visitor visitor) {
-            return visitor.apply(new FaceBlend(this.input.mapAll(visitor), this.layout));
+            return visitor.apply(this);
         }
 
         @Override public double minValue() { return this.input.minValue(); }
