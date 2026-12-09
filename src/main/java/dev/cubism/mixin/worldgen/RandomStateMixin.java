@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 
-@Mixin(RandomState.class)
+@Mixin(value = RandomState.class, remap = false)
 public abstract class RandomStateMixin implements SeamRandomState {
     @Shadow @Final private NoiseRouter router;
     @Shadow @Final private Climate.Sampler sampler;
