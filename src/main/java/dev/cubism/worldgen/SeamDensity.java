@@ -92,7 +92,7 @@ public final class SeamDensity {
             this(source.codec(), source.minValue(), source.maxValue());
         }
 
-        Wrapped(DensityFunction.KeyDispatchDataCodec<? extends DensityFunction> codec, double min, double max) {
+        Wrapped(KeyDispatchDataCodec<? extends DensityFunction> codec, double min, double max) {
             this.codec = codec;
             this.min = min;
             this.max = max;
@@ -100,7 +100,7 @@ public final class SeamDensity {
 
         @Override public double minValue() { return this.min; }
         @Override public double maxValue() { return this.max; }
-        @Override public DensityFunction.KeyDispatchDataCodec<? extends DensityFunction> codec() { return this.codec; }
+        @Override public KeyDispatchDataCodec<? extends DensityFunction> codec() { return this.codec; }
     }
 
     private static DensityFunction.FunctionContext context(DensityFunction.FunctionContext source, int x, int y, int z) {
@@ -174,7 +174,7 @@ public final class SeamDensity {
         private final SeamLayout layout;
 
         NoiseDensity(DensityFunction.NoiseHolder noise, double xzScale, double yScale,
-                     SeamLayout layout, DensityFunction.KeyDispatchDataCodec<? extends DensityFunction> codec) {
+                     SeamLayout layout, KeyDispatchDataCodec<? extends DensityFunction> codec) {
             super(codec, -noise.maxValue(), noise.maxValue());
             this.noise = noise;
             this.xzScale = xzScale;
@@ -248,7 +248,7 @@ public final class SeamDensity {
         private final SeamLayout layout;
 
         CubeShiftNoise(DensityFunction.NoiseHolder noise, ShiftAxis axis, SeamLayout layout,
-                       DensityFunction.KeyDispatchDataCodec<? extends DensityFunction> codec) {
+                       KeyDispatchDataCodec<? extends DensityFunction> codec) {
             super(codec, -noise.maxValue() * 4.0, noise.maxValue() * 4.0);
             this.noise = noise;
             this.axis = axis;
@@ -277,7 +277,7 @@ public final class SeamDensity {
         private final SeamLayout layout;
 
         RadialGradient(int fromY, int toY, double fromValue, double toValue, SeamLayout layout,
-                       DensityFunction.KeyDispatchDataCodec<? extends DensityFunction> codec) {
+                       KeyDispatchDataCodec<? extends DensityFunction> codec) {
             super(codec, Math.min(fromValue, toValue), Math.max(fromValue, toValue));
             this.fromY = fromY;
             this.toY = toY;
