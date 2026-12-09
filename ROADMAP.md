@@ -43,10 +43,6 @@ This roadmap tracks the backport from a loadable NeoForge project to a playable 
 - [ ] Implement seam-aware lighting and chunk tracking/tickets.
 - [ ] Validate all 12 cube edges, all 8 corners, chunk boundaries, and reload behavior.
 - [x] Version-independent six-face coordinate transforms, face rotations, seam adjacency, and crossing math.
-- [ ] Complete Minecraft-facing storage layout and chunk/region access.
-- [ ] Implement seam-aware block, fluid, redstone, piston, and neighbor updates.
-- [ ] Implement seam-aware lighting and chunk tracking/tickets.
-- [ ] Validate all 12 cube edges, all 8 corners, chunk boundaries, and reload behavior.
 
 ## M4 — Gravity and entity movement
 - [x] Version-independent rounded-cube gravity field math.
@@ -81,4 +77,4 @@ This roadmap tracks the backport from a loadable NeoForge project to a playable 
 
 ## Current focus
 
-**M2: make the initial Cubism preset selectable and finish finite terrain generation.** The preset now carries serialized cube settings into the custom noise-generator codec. The initial dimension and noise settings span Y=-320 through Y=319 to match the default cube's vertical extent. The base noise-fill hook clips terrain to the rounded bounds, but carvers, surface rules, structures, and decoration are not yet bounded. World-type selection and actual world creation still need manual client verification.
+**M3: port the upstream six-face storage and generation pipeline.** The face layout now exposes upstream-compatible `ChunkPos` overloads for wedge generation floors and empty-chunk detection. These are geometry primitives only; the terrain sampler still has not been transformed into six upright face frames. The next integration must connect storage coordinates, noise sampling, biome sampling, and wedge clearing as one coherent generation path.
