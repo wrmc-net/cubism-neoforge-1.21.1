@@ -26,7 +26,7 @@ public final class SeamClient {
     }
 
     public static void setLevel(@Nullable Level level) {
-        if (level != null && CubismMod.isCubeOverworld(level.dimensionType())) {
+        if (level != null && CubismMod.isCubeOverworld(level.dimensionTypeRegistration())) {
             layout = new SeamLayout(CubeSettings.DEFAULT);
         } else {
             layout = null;
