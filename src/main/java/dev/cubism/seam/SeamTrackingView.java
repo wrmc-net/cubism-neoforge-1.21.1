@@ -5,9 +5,11 @@ import dev.cubism.cube.SeamLayout;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.server.level.ChunkTrackingView;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ChunkPos;
 
 import java.util.Set;
+import java.util.UUID;
 import java.util.function.Consumer;
 
 /**
@@ -23,20 +25,22 @@ public record SeamTrackingView(
     Set<Long> seamChunks
 ) implements ChunkTrackingView {
 
-    public void addTickets(ServerLevel level) {
+    public record TicketKey(UUID playerId, long chunkPos) { }
+
+    public void addTickets(ServerLevel level, ServerPlayer player) {
         for (long packed : this.seamChunks) {
             ChunkPos pos = new ChunkPos(packed);
             if (!this.inBase(pos.x, pos.z, true)) {
-                level.getChunkSource().addRegionTicket(CubismMod.SEAM_TICKET, pos, 1, pos);
+                level.getChunkSource().addRegionTicket(CubismMod.SEAM_TICKET, pos, 1, new TicketKey(player.getUUID(), packed));
             }
         }
     }
 
-    public void removeTicketsNotIn(ServerLevel level, SeamTrackingView next) {
+    public void removeTicketsNotIn(ServerLevel level, ServerPlayer player, SeamTrackingView next) {
         for (long packed : this.seamChunks) {
             ChunkPos pos = new ChunkPos(packed);
             if (next == null || !next.isSeamChunk(pos.x, pos.z)) {
-                level.getChunkSource().removeRegionTicket(CubismMod.SEAM_TICKET, pos, 1, pos);
+                level.getChunkSource().removeRegionTicket(CubismMod.SEAM_TICKET, pos, 1, new TicketKey(player.getUUID(), packed));
             }
         }
     }
