@@ -41,7 +41,9 @@ public final class SeamDensity {
         }
 
         DensityFunction rewritten = function;
-        if (function instanceof ShiftedNoiseAccess shifted) {
+        if (function instanceof WeirdScaledAccess weird) {
+            rewritten = new WeirdScaledDensity(weird, weird.cubism$input(), this.layout, function);
+        } else if (function instanceof ShiftedNoiseAccess shifted) {
             rewritten = new ShiftedNoiseDensity(
                 shifted.cubism$noise(),
                 shifted.cubism$shiftX(),
@@ -165,6 +167,27 @@ public final class SeamDensity {
     @FunctionalInterface
     private interface FaceNoise {
         double sample(DensityFunction.FunctionContext context);
+    }
+
+
+    private static final class WeirdScaledDensity extends Wrapped {
+        private final WeirdScaledAccess original;
+        private final DensityFunction input;
+        private final SeamLayout layout;
+
+        WeirdScaledDensity(WeirdScaledAccess original, DensityFunction input, SeamLayout layout, DensityFunction source) {
+            super(source);
+            this.original = original;
+            this.input = input;
+            this.layout = layout;
+        }
+
+        @Override
+        public double compute(DensityFunction.FunctionContext context) {
+            CubeFaceLayout.BlockPosition p = SeamDensity.cube(this.layout, context);
+            DensityFunction.FunctionContext cubeContext = context(context, p.x(), p.y(), p.z());
+            return this.original.cubism$transform(cubeContext, this.input.compute(context));
+        }
     }
 
     private static final class NoiseDensity extends Wrapped {
