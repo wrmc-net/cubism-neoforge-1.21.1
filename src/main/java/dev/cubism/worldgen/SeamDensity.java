@@ -49,7 +49,7 @@ public final class SeamDensity {
             yMethod.setAccessible(true);
             double xzScale = (double) xzMethod.invoke(node);
             double yScale = (double) yMethod.invoke(node);
-            return yScale != 0.0 && yScale != xzScale;
+            return yScale == 0.0 || yScale != xzScale;
         } catch (ReflectiveOperationException exception) {
             throw new IllegalStateException("Unable to inspect vanilla noise scales", exception);
         }
