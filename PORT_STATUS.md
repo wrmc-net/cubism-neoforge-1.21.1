@@ -38,14 +38,14 @@ The branch now contains the first data-driven `cubism:cube` world preset, regist
 - The new Cubism world preset has not yet been verified in the actual world-creation UI or used to create a world. Do not treat it as playable until that manual check passes.
 - The user tested the density rewrite in Minecraft and reported **no visible improvement**: detached terrain slices remain. The rewrite compiles, but its runtime correctness is unproven. Source inspection found that the client-side seam chunk storage and folded renderer are entirely absent, so chunks in the six upright X strips are not being drawn in the camera face's frame. Do not treat the current build as a working six-face planet.
 - Budding Bedrock is not naturally placed because core-cavern worldgen is not ported.
-- Seam-aware storage, block/fluid/redstone updates, lighting, chunk tracking, and space-region handling are incomplete.
+- Client seam chunk storage foundation is present, but server-side seam chunk tracking/tickets, folded section rendering, seam block/fluid/redstone updates, lighting, and space-region handling remain incomplete.
 - Gravity math is not connected to player/entity movement or camera rotation.
 - Structures, full worldgen, networking, client planet/sky rendering, UI, remaining items/effects, and most upstream mixins remain unported.
 - No claim is made that the full upstream mod or its 207 mixins have been ported.
 
 ## Next feature
 
-**M3: first coherent 1.21.1 density rewrite implemented; runtime validation pending.** The terrain router and biome climate sampler now share rounded-cube surface projection, cube-space isotropic noise, face-local stretched noise with seam blending, and radial gradients. The compile/unit-test/package workflow passed. Remaining upstream density nodes such as `BlendedNoise` and `EndIslandDensityFunction`, upstream-specific terrain shaping, and feature/biome seam folding are outstanding.
+**M3/M6: client seam chunk-store foundation implemented; server tracking and rendering still missing.** The 1.21.1 client cache mixins can detach and retain chunks outside vanilla's ring, handle chunk and biome packets, and reattach chunks when they return to the active face. The JAR compile/test/package workflow passed on commit `1084f9c29d3a4400fd902f8e70406b6db7ecf1cf`. This is only storage plumbing: the server does not yet send the neighboring face chunks, and no folded renderer is implemented. The earlier density rewrite remains runtime-unverified. The terrain router and biome climate sampler now share rounded-cube surface projection, cube-space isotropic noise, face-local stretched noise with seam blending, and radial gradients. The compile/unit-test/package workflow passed. Remaining upstream density nodes such as `BlendedNoise` and `EndIslandDensityFunction`, upstream-specific terrain shaping, and feature/biome seam folding are outstanding.
 
 **Validate the selectable world preset, then complete the finite generation pipeline.** Confirm that the preset appears in Create World, creates a world, and starts without codec or registry errors. Then extend rounded-cube clipping to carvers, surface rules, structures, and biome decoration. Vanilla generators without `cubism` settings must continue through the original path.
 
