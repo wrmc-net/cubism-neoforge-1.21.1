@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.gen.Accessor;
     "net.minecraft.world.level.levelgen.DensityFunctions$Shift",
     "net.minecraft.world.level.levelgen.DensityFunctions$ShiftA",
     "net.minecraft.world.level.levelgen.DensityFunctions$ShiftB"
-})
+}, remap = false)
 public interface ShiftNoiseMixin extends ShiftNoiseAccess {
     @Override @Accessor("offsetNoise") DensityFunction.NoiseHolder cubism$offsetNoise();
 }
