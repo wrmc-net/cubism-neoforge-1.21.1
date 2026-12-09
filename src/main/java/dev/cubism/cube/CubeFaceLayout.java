@@ -1,7 +1,6 @@
 package dev.cubism.cube;
 
 import java.util.Objects;
-import net.minecraft.world.level.ChunkPos;
 
 /**
  * The loader- and Minecraft-independent part of Cubism's six-face storage layout.
@@ -121,21 +120,6 @@ public final class CubeFaceLayout {
      *
      * @return Integer.MIN_VALUE when the chunk does not belong to a face strip
      */
-    public int generationFloor(ChunkPos pos) {
-        int middleX = pos.getMiddleBlockX();
-        int middleZ = pos.getMiddleBlockZ();
-        if (!this.inRegion(middleX, middleZ)) {
-            return Integer.MIN_VALUE;
-        }
-
-        int offset = this.offsetX(this.faceIndexAt(middleX));
-        int across = Math.max(
-            distanceFromZero(pos.getMinBlockX() - offset, pos.getMaxBlockX()),
-            distanceFromZero(pos.getMinBlockZ(), pos.getMaxBlockZ())
-        );
-        return Math.floorDiv(this.centerY + across - WEDGE_FLOOR_MARGIN, 16) * 16;
-    }
-
     /** Compatibility overload for callers that already hold inclusive chunk bounds. */
     public int generationFloor(int minBlockX, int maxBlockX, int minBlockZ, int maxBlockZ) {
         int middleX = minBlockX + (maxBlockX - minBlockX) / 2;
@@ -155,13 +139,6 @@ public final class CubeFaceLayout {
      * Returns true when all four chunk-column corners lie outside the face
      * storage strips. Such a chunk contains no part of any upright face wedge.
      */
-    public boolean emptyChunk(ChunkPos pos) {
-        return !this.inRegion(pos.getMinBlockX(), pos.getMinBlockZ())
-            && !this.inRegion(pos.getMaxBlockX(), pos.getMinBlockZ())
-            && !this.inRegion(pos.getMinBlockX(), pos.getMaxBlockZ())
-            && !this.inRegion(pos.getMaxBlockX(), pos.getMaxBlockZ());
-    }
-
     /** Compatibility overload for callers that already hold inclusive chunk bounds. */
     public boolean emptyChunk(int minBlockX, int maxBlockX, int minBlockZ, int maxBlockZ) {
         return !this.inRegion(minBlockX, minBlockZ)
