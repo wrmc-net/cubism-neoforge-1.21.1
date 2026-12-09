@@ -33,6 +33,15 @@ This roadmap tracks the backport from a loadable NeoForge project to a playable 
 - [ ] Keep vanilla world generation unchanged when Cubism settings are absent.
 
 ## M3 — Six-face storage and seams
+- [x] Port upstream wedge-storage geometry primitives: section-aligned generation floor and empty-chunk detection for six upright face strips.
+- [ ] Wire six face strips into the dimension's chunk storage and terrain-generation pipeline.
+- [ ] Port rounded-surface density/noise sampling so each face gets terrain in its own upright frame.
+- [ ] Port biome/climate sampling and surface feature placement for all six faces.
+- [ ] Fold features and block access across seams; ensure trees, fluids, caves, ores, and structures can meet edges.
+- [ ] Complete Minecraft-facing storage layout and chunk/region access.
+- [ ] Implement seam-aware block, fluid, redstone, piston, and neighbor updates.
+- [ ] Implement seam-aware lighting and chunk tracking/tickets.
+- [ ] Validate all 12 cube edges, all 8 corners, chunk boundaries, and reload behavior.
 - [x] Version-independent six-face coordinate transforms, face rotations, seam adjacency, and crossing math.
 - [ ] Complete Minecraft-facing storage layout and chunk/region access.
 - [ ] Implement seam-aware block, fluid, redstone, piston, and neighbor updates.
