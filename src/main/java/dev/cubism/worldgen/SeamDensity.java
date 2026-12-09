@@ -3,7 +3,7 @@ package dev.cubism.worldgen;
 import dev.cubism.cube.CubeFaceLayout;
 import dev.cubism.cube.CubePlanetMath;
 import dev.cubism.cube.SeamLayout;
-import net.minecraft.core.Direction;
+import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.DensityFunctions;
 import net.minecraft.world.level.levelgen.NoiseRouter;
@@ -84,7 +84,7 @@ public final class SeamDensity {
     private enum ShiftAxis { X, Z, CUBE }
 
     private abstract static class Wrapped implements DensityFunction.SimpleFunction {
-        private final DensityFunction.KeyDispatchDataCodec<? extends DensityFunction> codec;
+        private final KeyDispatchDataCodec<? extends DensityFunction> codec;
         private final double min;
         private final double max;
 
