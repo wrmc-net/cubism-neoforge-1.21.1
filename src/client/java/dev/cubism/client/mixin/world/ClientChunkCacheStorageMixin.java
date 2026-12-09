@@ -28,7 +28,7 @@ public abstract class ClientChunkCacheStorageMixin implements SeamChunkStorageAc
     }
 
     @Shadow
-    private void replace(int index, @Nullable LevelChunk chunk) {
+    protected void replace(int index, @Nullable LevelChunk chunk) {
         throw new AssertionError();
     }
 
