@@ -19,6 +19,8 @@ The branch now contains the first data-driven `cubism:cube` world preset, regist
 
 ## Implemented foundations, not yet wired into complete cube gameplay
 
+- `CubeFaceLayout` now also contains upstream-derived wedge-storage helpers: a section-aligned generation floor for face chunks and detection of chunks outside all six face strips. These are pure geometry primitives with JUnit coverage; they are not yet connected to chunk generation or chunk storage.
+
 - CubePlanetMath: radius/center, crust depth mapping, rounded-cube signed distance, and surface-point math.
 - CubeWorldBounds: rounded-cube containment and chunk-column intersection queries.
 - CubeFaceLayout: six-face transforms, rotations, storage offsets, seam adjacency, and crossing math.
