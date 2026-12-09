@@ -1,6 +1,7 @@
 package dev.cubism.seam;
 
 import dev.cubism.CubismMod;
+import dev.cubism.cube.SeamLayout;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.server.level.ChunkTrackingView;
 import net.minecraft.server.level.ServerLevel;
