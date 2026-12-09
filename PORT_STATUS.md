@@ -20,7 +20,7 @@ The branch now contains the first data-driven `cubism:cube` world preset, regist
 ## Implemented foundations, not yet wired into complete cube gameplay
 
 - `CubeFaceLayout` contains upstream-derived six-face transforms, wedge ownership, section-aligned generation floors, and empty-strip chunk detection.
-- `NoiseBasedChunkGeneratorMixin` skips chunks outside all six face strips for base noise, carvers, and surface rules. Before terrain fill, it enables `SeamDensity` on the generator's `RandomState`: isotropic vanilla noise leaves are sampled in cube coordinates, while 2D and directionally stretched noise leaves are sampled in upright face-local frames and blended within 16 blocks of an edge. The shared `ChunkGeneratorMixin` similarly guards structures and biome decoration.
+- `NoiseBasedChunkGeneratorMixin` skips chunks outside all six face strips for base noise, carvers, and surface rules. The shared `ChunkGeneratorMixin` similarly guards structures and biome decoration. An attempted partial density rewrite was tested in Minecraft and produced disconnected terrain fragments; that rewrite and its mixins have been removed.
 - New `CubeFaceTerrainPruner` clears temporary non-owned wedge terrain after biome decoration, retaining surrounding terrain as neighborhood context during earlier generation stages. This is the first runtime six-face generation slice; it has not yet been confirmed in a Minecraft client.
 
 - CubePlanetMath: radius/center, crust depth mapping, rounded-cube signed distance, and surface-point math.
@@ -34,7 +34,7 @@ The branch now contains the first data-driven `cubism:cube` world preset, regist
 ## Not completed
 
 - The new Cubism world preset has not yet been verified in the actual world-creation UI or used to create a world. Do not treat it as playable until that manual check passes.
-- The first face-aware density rewrite is now connected to terrain filling and the compile/unit-test/package workflow passes. It is still incomplete: radial rounded-surface gradients, the climate sampler used for biome selection, full surface-noise projection, and seam-folded features/block access are not implemented. No manual Minecraft verification of this density change has been performed yet.
+- The current six-face terrain prototype is not correct: a partial density-coordinate rewrite produced disconnected terrain fragments in a manual Minecraft test and has been reverted. The remaining six-strip generation/pruning code is still experimental and must not be described as a working six-face generator.
 - Budding Bedrock is not naturally placed because core-cavern worldgen is not ported.
 - Seam-aware storage, block/fluid/redstone updates, lighting, chunk tracking, and space-region handling are incomplete.
 - Gravity math is not connected to player/entity movement or camera rotation.
@@ -43,12 +43,12 @@ The branch now contains the first data-driven `cubism:cube` world preset, regist
 
 ## Next feature
 
-**M3: first face-aware density sampling integrated; client verification pending.** The terrain `RandomState` now receives a 1.21.1-compatible rewrite for vanilla noise leaves. Isotropic noise uses shared cube coordinates; 2D and directionally stretched noise uses each face's upright frame with a seam blend. The build and unit-test/package workflow passed for this code. Next: test the JAR in a fresh Cubism world, then port radial surface gradients, biome climate sampling, and seam-aware feature folding.
+**M3: six-face generation remains experimental.** A partial density rewrite was manually tested and produced fragmented terrain, so it has been removed. The next step is to port upstream's complete density rewrite and its 1.21.1 equivalents before re-enabling coordinate transforms.
 
 **Validate the selectable world preset, then complete the finite generation pipeline.** Confirm that the preset appears in Create World, creates a world, and starts without codec or registry errors. Then extend rounded-cube clipping to carvers, surface rules, structures, and biome decoration. Vanilla generators without `cubism` settings must continue through the original path.
 
 ## Build and test
 
-The current density-sampling implementation has passed the compile, unit-test, and JAR-package workflow. Manual Minecraft client/world testing is still required before calling the six-face terrain functional. A successful build or dedicated-server boot is not evidence that all six surfaces render or generate correctly. The regression workflow runs source/resource checks, unit tests, and a dedicated server smoke test; GameTests are not run. A successful JAR build is not the same as a successful manual client validation.
+The broken density-sampling experiment has been removed. A fresh build is required to package this rollback. The six-face generation prototype still needs a coherent density/climate port and manual Minecraft validation. A successful build or dedicated-server boot is not evidence that all six surfaces render or generate correctly. The regression workflow runs source/resource checks, unit tests, and a dedicated server smoke test; GameTests are not run. A successful JAR build is not the same as a successful manual client validation.
 
 See [ROADMAP.md](ROADMAP.md) for all milestones and acceptance goals, [TESTING.md](TESTING.md) for the test workflow, and [UPSTREAM_AUDIT.md](UPSTREAM_AUDIT.md) for upstream scope and migration notes.
