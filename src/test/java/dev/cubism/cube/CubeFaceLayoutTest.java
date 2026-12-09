@@ -36,6 +36,14 @@ class CubeFaceLayoutTest {
         }
     }
 
+    @Test void allSixFaceStripsHaveAnUprightWedge() {
+        for (int face = 0; face < CubeFaceLayout.Face.values().length; face++) {
+            int offset = layout.offsetX(face);
+            assertTrue(layout.insideWedge(offset, layout.centerY() + 32, 0), "face " + face + " center");
+            assertFalse(layout.insideWedge(offset + 64, layout.centerY() + 32, 0), "face " + face + " beyond diagonal");
+        }
+    }
+
     @Test void wedgeGenerationFloorTracksTheLowestUsefulFaceSection() {
         // Face UP occupies the first strip. Near its center, the wedge floor is
         // lower than it is near the diagonal edge.
