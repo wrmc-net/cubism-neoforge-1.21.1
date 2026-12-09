@@ -157,7 +157,7 @@ public abstract class ClientChunkCacheMixin {
         ci.cancel();
     }
 
-    @Inject(method = "getChunk(IILnet/minecraft/world/level/chunk/ChunkStatus;Z)Lnet/minecraft/world/level/chunk/LevelChunk;", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "getChunk(IILnet/minecraft/world/level/chunk/status/ChunkStatus;Z)Lnet/minecraft/world/level/chunk/LevelChunk;", at = @At("HEAD"), cancellable = true)
     private void cubism$getSeamChunk(int chunkX, int chunkZ, ChunkStatus status, boolean load, CallbackInfoReturnable<@Nullable LevelChunk> cir) {
         if (SeamClient.isSeamChunk(chunkX, chunkZ, this.cubism$centerX, this.cubism$centerZ, this.cubism$storageRadius)) {
             LevelChunk chunk = this.cubism$seamChunks.get(cubism$key(ChunkPos.asLong(chunkX, chunkZ)));
