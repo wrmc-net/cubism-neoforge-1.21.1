@@ -71,6 +71,7 @@ public final class SeamRenderer {
             long node = entry.getKey();
             if (SectionPos.x(node) == pos.x && SectionPos.z(node) == pos.z) {
                 DIRTY_SECTIONS.remove(node);
+                entry.getValue().cancelRebuild();
                 entry.getValue().releaseBuffers();
                 iterator.remove();
             }
@@ -116,8 +117,8 @@ public final class SeamRenderer {
         if (level == null) {
             return nodes;
         }
-        int minSection = SectionPos.blockToSectionCoord(level.getMinY());
-        int maxSection = SectionPos.blockToSectionCoord(level.getMaxY());
+        int minSection = SectionPos.blockToSectionCoord(level.getMinBuildHeight());
+        int maxSection = SectionPos.blockToSectionCoord(level.getMaxBuildHeight() - 1);
         for (int y = minSection; y <= maxSection; y++) {
             nodes.add(SectionPos.asLong(chunkX, y, chunkZ));
         }
@@ -126,6 +127,7 @@ public final class SeamRenderer {
 
     public static void reset() {
         for (SeamSection section : SECTIONS.values()) {
+            section.cancelRebuild();
             section.releaseBuffers();
         }
         SECTIONS.clear();
@@ -238,7 +240,7 @@ public final class SeamRenderer {
                         continue;
                     }
                     BlockPos virtual = section.storageOrigin.subtract(transform.cameraInFace).offset(cameraBlock);
-                    AABB bounds = new AABB(virtual, virtual.offset(16, 16, 16));
+                    AABB bounds = new AABB(Vec3.atLowerCornerOf(virtual), Vec3.atLowerCornerOf(virtual.offset(16, 16, 16)));
                     if (!renderer.getFrustum().isVisible(bounds)) {
                         continue;
                     }
@@ -272,7 +274,7 @@ public final class SeamRenderer {
         private volatile BlockPos virtualOrigin;
 
         SeamSection(SectionRenderDispatcher dispatcher, int index, BlockPos origin) {
-            super(dispatcher, index, origin.getX(), origin.getY(), origin.getZ());
+            dispatcher.super(index, origin.getX(), origin.getY(), origin.getZ());
             this.storageOrigin = origin;
         }
     }
