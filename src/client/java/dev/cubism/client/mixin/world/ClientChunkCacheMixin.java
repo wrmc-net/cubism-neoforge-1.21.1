@@ -52,24 +52,34 @@ public abstract class ClientChunkCacheMixin {
         SeamClient.serverViewRadius = viewDistance;
     }
 
-    @Inject(method = "updateViewRadius", at = @At("TAIL"))
-    private void cubism$updateRadius(int viewDistance, CallbackInfo ci) {
+    @Inject(method = "updateViewRadius", at = @At("HEAD"))
+    private void cubism$beginRadiusUpdate(int viewDistance, CallbackInfo ci) {
         this.cubism$storageRadius = Math.max(2, viewDistance) + 3;
         SeamClient.serverViewRadius = viewDistance;
-        this.cubism$moveChunksBetweenStores(this.cubism$centerX, this.cubism$centerZ);
+        this.cubism$detachVanillaChunks(this.cubism$centerX, this.cubism$centerZ);
+    }
+
+    @Inject(method = "updateViewRadius", at = @At("TAIL"))
+    private void cubism$finishRadiusUpdate(int viewDistance, CallbackInfo ci) {
+        this.cubism$attachReturningChunks(this.cubism$centerX, this.cubism$centerZ);
     }
 
     @Inject(method = "updateViewCenter", at = @At("HEAD"))
-    private void cubism$updateCenter(int chunkX, int chunkZ, CallbackInfo ci) {
+    private void cubism$beginCenterUpdate(int chunkX, int chunkZ, CallbackInfo ci) {
         this.cubism$centerX = chunkX;
         this.cubism$centerZ = chunkZ;
         SeamClient.viewCenterX = chunkX;
         SeamClient.viewCenterZ = chunkZ;
-        this.cubism$moveChunksBetweenStores(chunkX, chunkZ);
+        this.cubism$detachVanillaChunks(chunkX, chunkZ);
+    }
+
+    @Inject(method = "updateViewCenter", at = @At("TAIL"))
+    private void cubism$finishCenterUpdate(int chunkX, int chunkZ, CallbackInfo ci) {
+        this.cubism$attachReturningChunks(chunkX, chunkZ);
     }
 
     @Unique
-    private void cubism$moveChunksBetweenStores(int centerX, int centerZ) {
+    private void cubism$detachVanillaChunks(int centerX, int centerZ) {
         if (SeamClient.layout == null) {
             return;
         }
@@ -81,10 +91,18 @@ public abstract class ClientChunkCacheMixin {
                 SeamRenderer.onChunkLoaded(chunk.getPos());
             }
         }
+    }
 
-        var iterator = this.cubism$seamChunks.values().iterator();
+    @Unique
+    private void cubism$attachReturningChunks(int centerX, int centerZ) {
+        if (SeamClient.layout == null || this.cubism$seamChunks.isEmpty()) {
+            return;
+        }
+        SeamChunkStorageAccess storage = this.cubism$storage();
+        var iterator = this.cubism$seamChunks.entrySet().iterator();
         while (iterator.hasNext()) {
-            LevelChunk chunk = iterator.next();
+            Map.Entry<Long, LevelChunk> entry = iterator.next();
+            LevelChunk chunk = entry.getValue();
             ChunkPos pos = chunk.getPos();
             if (!SeamClient.isSeamChunk(pos.x, pos.z, centerX, centerZ, this.cubism$storageRadius)) {
                 iterator.remove();
