@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "worldgen.NoiseBasedChunkGeneratorMixin",
+    "worldgen.RandomStateMixin",
     "worldgen.ChunkGeneratorMixin"
   ],
   "injectors": {
