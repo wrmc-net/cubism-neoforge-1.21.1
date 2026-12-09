@@ -86,6 +86,14 @@ public final class SeamLayout {
         return this.geometry.regionAt(storageX, storageZ);
     }
 
+    public int generationFloor(net.minecraft.world.level.ChunkPos pos) {
+        return this.geometry.generationFloor(pos);
+    }
+
+    public boolean emptyChunk(net.minecraft.world.level.ChunkPos pos) {
+        return this.geometry.emptyChunk(pos);
+    }
+
     public boolean insideWedge(int storageX, int storageY, int storageZ) {
         return this.geometry.insideWedge(storageX, storageY, storageZ);
     }
