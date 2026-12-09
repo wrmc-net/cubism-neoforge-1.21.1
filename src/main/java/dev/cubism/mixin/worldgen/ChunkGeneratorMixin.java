@@ -21,7 +21,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * a Cubism planet. Noise fill alone is not enough: vanilla structures and
  * biome features run in separate stages after base terrain generation.
  */
-@Mixin(ChunkGenerator.class)
+@Mixin(value = ChunkGenerator.class, remap = false)
 public abstract class ChunkGeneratorMixin {
     @Unique
     private boolean cubism$isOutsidePlanet(ChunkAccess chunk) {
