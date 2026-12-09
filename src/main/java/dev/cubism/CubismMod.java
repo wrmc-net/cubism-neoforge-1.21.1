@@ -26,8 +26,9 @@ public final class CubismMod {
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
     /** Keeps visible neighbor-face chunks loaded while a player can see across a cube seam. */
-    public static final TicketType<ChunkPos> SEAM_TICKET = TicketType.create(
-        "cubism_seam", Comparator.comparingLong(ChunkPos::toLong)
+    public static final TicketType<dev.cubism.seam.SeamTrackingView.TicketKey> SEAM_TICKET = TicketType.create(
+        "cubism_seam", Comparator.comparing(dev.cubism.seam.SeamTrackingView.TicketKey::playerId)
+            .thenComparingLong(dev.cubism.seam.SeamTrackingView.TicketKey::chunkPos)
     );
 
     public static final ResourceKey<WorldPreset> CUBE_PRESET = ResourceKey.create(
