@@ -86,10 +86,10 @@ public abstract class ChunkMapMixin {
         SeamTrackingView to = next instanceof SeamTrackingView view ? view : null;
 
         if (from != null) {
-            from.removeTicketsNotIn(this.level, to);
+            from.removeTicketsNotIn(this.level, player, to);
         }
         if (to != null) {
-            to.addTickets(this.level);
+            to.addTickets(this.level, player);
             if (from == null || !from.base().center().equals(to.base().center())) {
                 player.connection.send(new ClientboundSetChunkCacheCenterPacket(
                     to.base().center().x, to.base().center().z
