@@ -62,7 +62,9 @@ This roadmap tracks the backport from a loadable NeoForge project to a playable 
 - [ ] Verify deterministic generation and compatibility with existing saves.
 
 ## M6 — Client experience
-- [ ] Port neighbor-face chunk storage and folded seam rendering: keep off-screen face-strip chunks out of vanilla's flat view and draw them in the camera face's frame using the 90-degree face motions.
+- [x] Add the client-side seam chunk store foundation: detach out-of-ring/other-face chunks from vanilla's ring without unloading them, retain packet and biome updates, and reattach chunks when the camera's active face/ring changes.
+- [ ] Port server-side seam chunk tracking and ticketing so the server actually sends the neighboring-face chunks to the client.
+- [ ] Port the folded seam renderer: compile neighbor-face section meshes and draw them in the camera face's frame using the 90-degree face motions; bridge mesh ownership across camera-face changes.
 - [ ] Port camera/gravity presentation, sky and planet rendering, particles, lighting, and sounds.
 - [ ] Port world creation/customization UI and player-facing controls.
 - [ ] Verify rendering and interaction on all six faces.
@@ -82,4 +84,4 @@ This roadmap tracks the backport from a loadable NeoForge project to a playable 
 
 ## Current focus
 
-**M3: density rewrite did not resolve the visible slices.** The user tested the build in Minecraft and reported no improvement. The density rewrite compiles, but that is not evidence of correct six-face terrain. Inspection found the larger missing system: this port has no client-side seam chunk store or renderer, so the six upright X-strip regions are not folded into the camera face. Next: port the upstream neighbor-face chunk storage and 90-degree folded rendering before judging the visual result of the worldgen work.
+**M3/M6: client chunk-store foundation added; not yet visually functional.** The user tested the density rewrite and reported no improvement. A client cache now has a separate store for seam chunks and can preserve chunks as they move between vanilla's ring and the seam store. This is only the client half of the data path: server-side tracking/tickets still do not send the neighbor-face chunks, and no folded section renderer exists yet. Next: implement server seam tracking, then the 1.21.1 folded section renderer.
