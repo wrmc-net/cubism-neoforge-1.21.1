@@ -29,3 +29,6 @@ side = "BOTH"
 
 [[mixins]]
 config = "cubism.mixins.json"
+
+[[mixins]]
+config = "cubism.client.mixins.json"
