@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import dev.cubism.cube.SeamLayout;
 import dev.cubism.worldgen.CubeSettings;
+import dev.cubism.worldgen.SeamRandomState;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -77,6 +78,21 @@ public abstract class NoiseBasedChunkGeneratorMixin implements CubeSettings.Hold
                 callback.setReturnValue(chunk);
                 return;
             }
+            SeamRandomState.enable(random, layout);
+        }
+    }
+
+    @Inject(method = "doCreateBiomes", at = @At("HEAD"))
+    private void cubism$enableSeamBiomes(
+        Blender blender,
+        RandomState random,
+        StructureManager structureManager,
+        ChunkAccess chunk,
+        CallbackInfo callback
+    ) {
+        SeamLayout layout = SeamLayout.of((NoiseBasedChunkGenerator) (Object) this);
+        if (layout != null && !layout.emptyChunk(chunk.getPos())) {
+            SeamRandomState.enable(random, layout);
         }
     }
 
