@@ -203,6 +203,11 @@ public final class CubeFaceLayout {
     private static final int CROSSING_LEAD = 96;
     private static final int[] OPPOSITE_FACES = {2, 3, 0, 1, 5, 4};
 
+    /** Same stable packed X/Z representation used by ChunkPos, without a Minecraft dependency. */
+    private static long packChunk(int chunkX, int chunkZ) {
+        return (long) chunkX & 0xffffffffL | (long) chunkZ << 32;
+    }
+
     private int edgeDistance(int face, int[] cube) {
         int[] rotation = ROTATIONS[face];
         int normalX = rotation[1];
@@ -242,7 +247,7 @@ public final class CubeFaceLayout {
                     int floor = this.centerY + Math.max(Math.abs(middleX - offset), Math.abs(middleZ)) - 8;
                     long dy = viewer[1] - Math.clamp(viewer[1], floor, top);
                     if (dx * dx + dy * dy + dz * dz <= reachSquared) {
-                        out.add(net.minecraft.world.level.ChunkPos.asLong(chunkX, chunkZ));
+                        out.add(packChunk(chunkX, chunkZ));
                     }
                 }
             }
