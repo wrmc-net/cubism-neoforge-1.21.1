@@ -36,8 +36,8 @@ This roadmap tracks the backport from a loadable NeoForge project to a playable 
 - [x] Port upstream wedge-storage geometry primitives: section-aligned generation floor and empty-chunk detection for six upright face strips.
 - [x] Route noise generation, carvers, surface rules, structures, and biome decoration through all six upright face-storage strips.
 - [x] Keep neighboring wedge terrain available during generation, then clear blocks outside each chunk's owning face wedge after biome decoration.
-- [x] Add the first 1.21.1 density-router rewrite: isotropic noise samples cube coordinates, while 2D and directionally stretched noise samples face-local frames with a 16-block seam blend; apply it to the terrain RandomState before noise filling.
-- [ ] Complete rounded-surface/radial density sampling and face-aware climate sampling; the current rewrite does not yet adapt the biome climate sampler.
+- [ ] Port the complete 1.21.1 density-function rewrite: coordinate-reading noises and gradients must be transformed consistently, while density composition and interpolation remain in the upright face frame.
+- [ ] Add rounded-surface/radial density sampling and face-aware climate sampling as part of the complete rewrite.
 - [ ] Port seam-aware biome/climate sampling and feature placement for all six faces.
 - [ ] Fold features and block access across seams; ensure trees, fluids, caves, ores, and structures can meet edges.
 - [ ] Complete Minecraft-facing storage layout and chunk/region access.
@@ -79,4 +79,4 @@ This roadmap tracks the backport from a loadable NeoForge project to a playable 
 
 ## Current focus
 
-**M3: port the upstream six-face storage and generation pipeline.** The runtime now has an initial 1.21.1 density-router rewrite connected to terrain filling: isotropic noise leaves sample cube-space coordinates, while 2D and directionally stretched noise leaves sample in upright face frames and blend across the 16-block seam band. The build and unit-test workflow passes. This is not yet the complete upstream density pipeline: rounded-surface/radial gradients, the biome climate sampler, seam-aware feature folding, and full block/chunk seam access remain outstanding. Manual Minecraft verification of the new terrain sampling is still required.
+**M3: port the upstream six-face storage and generation pipeline.** The first attempt at a partial density rewrite produced fragmented terrain in Minecraft and has been removed. The runtime is back to the previous six-strip generation prototype; it is not yet a correct six-face terrain generator. The next implementation must port the upstream rewrite as a coherent unit, including coordinate-reading noise and gradient nodes, cube-surface density functions, and the biome climate sampler, before being enabled.
