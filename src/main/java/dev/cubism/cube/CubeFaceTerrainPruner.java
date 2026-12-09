@@ -26,7 +26,10 @@ public final class CubeFaceTerrainPruner {
      * @return number of non-air blocks replaced with air
      */
     public static int prune(ChunkAccess chunk, CubeFaceLayout layout) {
-        if (layout.emptyChunk(chunk.getPos())) {
+        if (layout.emptyChunk(
+            chunk.getPos().getMinBlockX(), chunk.getPos().getMaxBlockX(),
+            chunk.getPos().getMinBlockZ(), chunk.getPos().getMaxBlockZ()
+        )) {
             return 0;
         }
 
