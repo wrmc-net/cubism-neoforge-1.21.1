@@ -108,7 +108,7 @@ public abstract class NoiseBasedChunkGeneratorMixin implements CubeSettings.Hold
         CallbackInfo callback
     ) {
         SeamLayout layout = SeamLayout.of((NoiseBasedChunkGenerator) (Object) this);
-        if (layout != null && !CubeTerrainPruner.intersects(chunk, layout.bounds())) {
+        if (layout != null && layout.emptyChunk(chunk.getPos())) {
             callback.cancel();
         }
     }
