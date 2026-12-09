@@ -84,12 +84,23 @@ neoForge {
     }
 }
 
+// ClientChunkCache.Storage is package-private in Minecraft 1.21.1. A tiny
+// compile-time shim supplies its binary name to the accessor signature, but
+// must not be present in the runtime classpath or packaged mod: Minecraft
+// already owns net.minecraft.client.multiplayer and JPMS rejects split packages.
+tasks.named('compileClientJava', JavaCompile) {
+    doLast {
+        delete destinationDirectory.get().file('net/minecraft/client/multiplayer/ClientChunkCache$Storage.class').asFile
+    }
+}
+
 // Package the isolated client source set without making the common source set
 // depend on it. The client source set already compiles against main.output;
 // adding client.output to main's implementation configuration would create
 // a compileJava -> compileClientJava -> compileJava task cycle.
 tasks.named('jar', Jar) {
     from sourceSets.client.output
+    exclude 'net/minecraft/client/multiplayer/ClientChunkCache$Storage.class'
 }
 
 tasks.named('sourcesJar', Jar) {
