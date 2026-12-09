@@ -85,7 +85,7 @@ public abstract class ClientChunkCacheMixin {
         while (iterator.hasNext()) {
             LevelChunk chunk = iterator.next();
             ChunkPos pos = chunk.getPos();
-            if (!SeamClient.isSeamChunk(pos.x, pos.z, centerX, centerZ, this.cubism$storageRadius)) {
+            if (!SeamClient.isSeamChunk(pos.x(), pos.z(), centerX, centerZ, this.cubism$storageRadius)) {
                 iterator.remove();
                 storage.cubism$attach(chunk);
                 this.level.onChunkLoaded(pos);
