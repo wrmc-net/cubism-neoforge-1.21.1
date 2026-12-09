@@ -47,9 +47,11 @@ class CubeFaceLayoutTest {
     }
 
     @Test void chunksOutsideEveryFaceStripAreMarkedEmpty() {
-        assertTrue(layout.emptyChunk(-32, -17, -32, -17));
+        // The first face strip is centered on X=0 and extends from -400 to 399.
+        // This chunk is genuinely outside that strip, unlike the old -32..-17 case.
+        assertTrue(layout.emptyChunk(-416, -401, -32, -17));
         assertFalse(layout.emptyChunk(0, 15, 0, 15));
-        assertEquals(Integer.MIN_VALUE, layout.generationFloor(-32, -17, -32, -17));
+        assertEquals(Integer.MIN_VALUE, layout.generationFloor(-416, -401, -32, -17));
     }
 
     @Test void invalidFaceIndicesAreRejected() {
