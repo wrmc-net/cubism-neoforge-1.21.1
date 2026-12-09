@@ -78,4 +78,4 @@ This roadmap tracks the backport from a loadable NeoForge project to a playable 
 
 ## Current focus
 
-**M3: port the upstream six-face storage and generation pipeline.** The face layout now exposes upstream-compatible `ChunkPos` overloads for wedge generation floors and empty-chunk detection. These are geometry primitives only; the terrain sampler still has not been transformed into six upright face frames. The next integration must connect storage coordinates, noise sampling, biome sampling, and wedge clearing as one coherent generation path.
+**M3: port the upstream six-face storage and generation pipeline.** The first runtime slice now generates every upright face strip, lets carvers/surface rules/structures/decoration see temporary neighboring wedge terrain, and clears non-owned wedge blocks after decoration. Terrain and climate density functions still sample raw storage coordinates, so the faces do not yet share a continuous cube-space noise field; seam-aware biome and feature folding are also outstanding. The next integration is the density-function coordinate rewrite from upstream, adapted to the 1.21.1 API.
