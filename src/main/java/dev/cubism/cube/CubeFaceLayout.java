@@ -170,6 +170,85 @@ public final class CubeFaceLayout {
             && !this.inRegion(maxBlockX, maxBlockZ);
     }
 
+    /**
+     * Collects the chunks on the other face wedges that are visible from a
+     * position on this face. The test is performed in each candidate face's
+     * upright storage frame, where the viewer is just outside that face's
+     * wedge. Chunk boxes, rather than chunk centers, are used for distance.
+     *
+     * <p>The extra crossing lead preloads the faces behind the next face so a
+     * player does not cross an edge before those chunks have arrived.
+     */
+    public void collectNeighborChunks(int storageX, int storageY, int storageZ, int viewDistance, java.util.Set<Long> out) {
+        if (viewDistance < 0) {
+            return;
+        }
+        int region = this.regionAt(storageX, storageZ);
+        int face = region < 0 ? this.faceIndexAt(storageX) : region;
+        BlockPosition cubePosition = this.toCube(face, storageX, storageY, storageZ);
+        int[] cube = {cubePosition.x(), cubePosition.y(), cubePosition.z()};
+        this.collectAround(face, cube, viewDistance, out);
+
+        // The opposite face is only close near the core. Other faces begin
+        // loading early when they are behind the face the player is about to
+        // cross into.
+        for (int neighbor = 0; neighbor < FACES.length; neighbor++) {
+            if (neighbor != face && neighbor != OPPOSITE_FACES[face]
+                && this.edgeDistance(neighbor, cube) < CROSSING_LEAD) {
+                this.collectAround(neighbor, cube, viewDistance, out);
+            }
+        }
+    }
+
+    private static final int CROSSING_LEAD = 96;
+    private static final int[] OPPOSITE_FACES = {2, 3, 0, 1, 5, 4};
+
+    private int edgeDistance(int face, int[] cube) {
+        int[] rotation = ROTATIONS[face];
+        int normalX = rotation[1];
+        int normalY = rotation[4];
+        int normalZ = rotation[7];
+        return this.radius - (normalX * cube[0] + normalY * (cube[1] - this.centerY) + normalZ * cube[2]);
+    }
+
+    private void collectAround(int viewerFace, int[] cube, int viewDistance, java.util.Set<Long> out) {
+        int[] viewer = new int[3];
+        int reach = viewDistance * 16;
+        int top = CubePlanetMath.BUILD_TOP_Y;
+        int half = this.spacing / 2;
+        long reachSquared = (long) reach * reach;
+
+        for (int face = 0; face < FACES.length; face++) {
+            if (viewerFace != -1 && face == viewerFace) {
+                continue;
+            }
+            BlockPosition storage = this.toStorage(face, cube[0], cube[1], cube[2]);
+            viewer[0] = storage.x();
+            viewer[1] = storage.y();
+            viewer[2] = storage.z();
+
+            int offset = this.offsetX(face);
+            int minChunkX = Math.floorDiv(Math.max(viewer[0] - reach, offset - half), 16);
+            int maxChunkX = Math.floorDiv(Math.min(viewer[0] + reach, offset + half - 1), 16);
+            int minChunkZ = Math.floorDiv(Math.max(viewer[2] - reach, -half), 16);
+            int maxChunkZ = Math.floorDiv(Math.min(viewer[2] + reach, half - 1), 16);
+
+            for (int chunkX = minChunkX; chunkX <= maxChunkX; chunkX++) {
+                for (int chunkZ = minChunkZ; chunkZ <= maxChunkZ; chunkZ++) {
+                    int middleX = chunkX * 16 + 8;
+                    int middleZ = chunkZ * 16 + 8;
+                    long dx = Math.max(0, Math.abs(viewer[0] - middleX) - 8);
+                    long dz = Math.max(0, Math.abs(viewer[2] - middleZ) - 8);
+                    int floor = this.centerY + Math.max(Math.abs(middleX - offset), Math.abs(middleZ)) - 8;
+                    long dy = viewer[1] - Math.clamp(viewer[1], floor, top);
+                    if (dx * dx + dy * dy + dz * dz <= reachSquared) {
+                        out.add(net.minecraft.world.level.ChunkPos.asLong(chunkX, chunkZ));
+                    }
+                }
+            }
+        }
+    }
+
     private static final int WEDGE_FLOOR_MARGIN = 16;
 
     private static int distanceFromZero(int min, int max) {
