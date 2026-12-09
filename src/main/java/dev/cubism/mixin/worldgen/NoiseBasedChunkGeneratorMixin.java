@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import dev.cubism.cube.SeamLayout;
 import dev.cubism.worldgen.CubeSettings;
+import dev.cubism.worldgen.SeamRandomState;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -72,8 +73,12 @@ public abstract class NoiseBasedChunkGeneratorMixin implements CubeSettings.Hold
         CallbackInfoReturnable<ChunkAccess> callback
     ) {
         SeamLayout layout = SeamLayout.of((NoiseBasedChunkGenerator) (Object) this);
-        if (layout != null && layout.emptyChunk(chunk.getPos())) {
-            callback.setReturnValue(chunk);
+        if (layout != null) {
+            if (layout.emptyChunk(chunk.getPos())) {
+                callback.setReturnValue(chunk);
+                return;
+            }
+            ((SeamRandomState) (Object) random).cubism$enableSeams(layout.geometry());
         }
     }
 
