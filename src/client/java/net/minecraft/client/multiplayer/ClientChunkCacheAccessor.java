@@ -11,9 +11,4 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 public interface ClientChunkCacheAccessor {
     @Accessor("storage")
     ClientChunkCache.Storage cubism$getStorage();
-
-    /** Exposes the package-private storage object without leaking its type. */
-    default Object cubism$getStorageObject() {
-        return this.cubism$getStorage();
-    }
 }
