@@ -3,6 +3,7 @@ plugins {
     id 'maven-publish'
     id 'net.neoforged.moddev' version '2.0.149'
     id 'idea'
+    id 'org.spongepowered.mixin' version '0.7-SNAPSHOT'
 }
 
 version = mod_version
@@ -27,9 +28,13 @@ sourceSets {
 
 repositories {
     mavenCentral()
+    maven { url = 'https://repo.spongepowered.org/repository/maven-public/' }
 }
 
 dependencies {
+    annotationProcessor 'org.spongepowered:mixin:0.8.7:processor'
+    clientAnnotationProcessor 'org.spongepowered:mixin:0.8.7:processor'
+
     testImplementation platform('org.junit:junit-bom:5.11.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
@@ -41,6 +46,13 @@ tasks.withType(Test).configureEach {
         events 'passed', 'skipped', 'failed'
         exceptionFormat 'full'
     }
+}
+
+mixin {
+    add sourceSets.main, 'cubism.refmap.json'
+    add sourceSets.client, 'cubism.client.refmap.json'
+    config 'cubism.mixins.json'
+    config 'cubism.client.mixins.json'
 }
 
 neoForge {
