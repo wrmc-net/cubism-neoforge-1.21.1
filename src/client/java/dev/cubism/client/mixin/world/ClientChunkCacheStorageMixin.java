@@ -17,7 +17,7 @@ import java.util.concurrent.atomic.AtomicReferenceArray;
  * block entities and lighting, which is incorrect for a chunk that remains
  * active as a folded neighbor face.
  */
-@Mixin(targets = "net.minecraft.client.multiplayer.ClientChunkCache$Storage")
+@Mixin(targets = "net.minecraft.client.multiplayer.ClientChunkCache$Storage", remap = false)
 public abstract class ClientChunkCacheStorageMixin implements SeamChunkStorageAccess {
     @Shadow @Final private AtomicReferenceArray<@Nullable LevelChunk> chunks;
     @Shadow private int chunkCount;
