@@ -2,7 +2,6 @@ package dev.cubism.worldgen;
 
 import dev.cubism.cube.CubeFaceLayout;
 import net.minecraft.world.level.levelgen.DensityFunction;
-import net.minecraft.world.level.levelgen.DensityFunctions;
 import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.world.level.levelgen.DensityFunction.KeyDispatchDataCodec;
 import net.minecraft.world.level.levelgen.NoiseRouter;
@@ -26,28 +25,31 @@ public final class SeamDensity {
     public static NoiseRouter rewrite(NoiseRouter router, CubeFaceLayout layout) {
         Objects.requireNonNull(router, "router");
         Objects.requireNonNull(layout, "layout");
-        return new NoiseRouter(
-            rewrite(router.temperature(), layout),
-            rewrite(router.vegetation(), layout),
-            rewrite(router.continents(), layout),
-            rewrite(router.erosion(), layout),
-            rewrite(router.depth(), layout),
-            rewrite(router.ridges(), layout),
-            rewrite(router.initialDensityWithoutJaggedness(), layout),
-            rewrite(router.finalDensity(), layout)
-        );
-    }
-
-    public static DensityFunction rewrite(DensityFunction function, CubeFaceLayout layout) {
-        return function.mapAll(node -> {
-            if (node instanceof DensityFunctions.Noise noise) {
-                if (noise.yScale() != 0.0 && noise.yScale() != noise.xzScale()) {
+        return router.mapAll(node -> {
+            if (isNoiseNode(node)) {
+                if (isStretchedNoise(node)) {
                     return new FaceBlend(node, layout);
                 }
                 return new ToCube(node, layout);
             }
             return node;
         });
+    }
+
+    private static boolean isNoiseNode(DensityFunction node) {
+        return node.getClass().getName().equals(
+            "net.minecraft.world.level.levelgen.DensityFunctions$Noise"
+        );
+    }
+
+    private static boolean isStretchedNoise(DensityFunction node) {
+        try {
+            double xzScale = (double) node.getClass().getMethod("xzScale").invoke(node);
+            double yScale = (double) node.getClass().getMethod("yScale").invoke(node);
+            return yScale != 0.0 && yScale != xzScale;
+        } catch (ReflectiveOperationException exception) {
+            throw new IllegalStateException("Unable to inspect vanilla noise scales", exception);
+        }
     }
 
     private static DensityFunction.FunctionContext at(
