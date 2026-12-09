@@ -7,6 +7,9 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.server.level.TicketType;
+import net.minecraft.world.level.ChunkPos;
+import java.util.Comparator;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.levelgen.presets.WorldPreset;
@@ -21,6 +24,11 @@ import org.slf4j.LoggerFactory;
 public final class CubismMod {
     public static final String MOD_ID = "cubism";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+
+    /** Keeps visible neighbor-face chunks loaded while a player can see across a cube seam. */
+    public static final TicketType<ChunkPos> SEAM_TICKET = TicketType.create(
+        "cubism_seam", Comparator.comparingLong(ChunkPos::toLong)
+    );
 
     public static final ResourceKey<WorldPreset> CUBE_PRESET = ResourceKey.create(
         Registries.WORLD_PRESET, id("cube")
