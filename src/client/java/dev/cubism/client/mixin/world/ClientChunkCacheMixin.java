@@ -21,7 +21,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import java.lang.invoke.MethodHandles;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
@@ -95,14 +94,7 @@ public abstract class ClientChunkCacheMixin {
 
     @Unique
     private SeamChunkStorageAccess cubism$storage() {
-        try {
-            Class<?> type = Class.forName("net.minecraft.client.multiplayer.ClientChunkCache$Storage");
-            return (SeamChunkStorageAccess) MethodHandles.lookup()
-                .findGetter(ClientChunkCache.class, "storage", type)
-                .invoke((ClientChunkCache) (Object) this);
-        } catch (Throwable exception) {
-            throw new IllegalStateException("Could not access vanilla client chunk storage", exception);
-        }
+        return ((ClientChunkCacheAccessor) (Object) this).cubism$getStorage();
     }
 
     @Inject(method = "replaceWithPacketData", at = @At("HEAD"), cancellable = true)
