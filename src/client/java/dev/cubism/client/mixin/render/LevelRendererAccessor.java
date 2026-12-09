@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 import org.spongepowered.asm.mixin.gen.Invoker;
 
-@Mixin(LevelRenderer.class)
+@Mixin(value = LevelRenderer.class, remap = false)
 public interface LevelRendererAccessor {
     @Accessor("visibleSections")
     ObjectArrayList<SectionRenderDispatcher.RenderSection> cubism$getVisibleSections();
