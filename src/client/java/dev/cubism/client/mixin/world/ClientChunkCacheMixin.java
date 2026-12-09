@@ -41,7 +41,7 @@ public abstract class ClientChunkCacheMixin {
 
     @Unique
     private static long cubism$key(long packedPosition) {
-        return it.unimi.dsi.fastutil.HashCommon.mix(packedPosition);
+        return packedPosition;
     }
 
     @Inject(method = "<init>", at = @At("TAIL"))
