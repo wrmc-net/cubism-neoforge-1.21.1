@@ -88,10 +88,14 @@ neoForge {
 // compile-time shim supplies its binary name to the accessor signature, but
 // must not be present in the runtime classpath or packaged mod: Minecraft
 // already owns net.minecraft.client.multiplayer and JPMS rejects split packages.
+// Use a dedicated Delete task rather than a doLast closure so Gradle's
+// configuration cache can safely serialize the task graph.
+tasks.register('stripClientChunkCacheShim', Delete) {
+    delete layout.buildDirectory.file('classes/java/client/net/minecraft/client/multiplayer/ClientChunkCache$Storage.class')
+}
+
 tasks.named('compileClientJava', JavaCompile) {
-    doLast {
-        delete destinationDirectory.get().file('net/minecraft/client/multiplayer/ClientChunkCache$Storage.class').asFile
-    }
+    finalizedBy(tasks.named('stripClientChunkCacheShim'))
 }
 
 // Package the isolated client source set without making the common source set
