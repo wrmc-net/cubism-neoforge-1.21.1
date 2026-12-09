@@ -1,6 +1,7 @@
 package dev.cubism.cube;
 
 import dev.cubism.worldgen.CubeSettings;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 
 /**
@@ -45,6 +46,13 @@ public final class SeamLayout {
             return null;
         }
         return holder.cubism$getLayout();
+    }
+
+    /** Returns the seam layout for a server level backed by a Cubism noise generator. */
+    public static SeamLayout of(ServerLevel level) {
+        return level.getChunkSource().getGenerator() instanceof NoiseBasedChunkGenerator generator
+            ? of(generator)
+            : null;
     }
 
     public CubeSettings settings() {
