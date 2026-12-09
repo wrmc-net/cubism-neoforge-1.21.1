@@ -21,7 +21,7 @@ The branch now contains the first data-driven `cubism:cube` world preset, regist
 
 - `CubeFaceLayout` contains upstream-derived six-face transforms, wedge ownership, section-aligned generation floors, and empty-strip chunk detection.
 - `NoiseBasedChunkGeneratorMixin` skips chunks outside all six face strips for base noise, carvers, and surface rules. The shared `ChunkGeneratorMixin` similarly guards structures and biome decoration.
-- `SeamDensity` now performs a target-version 1.21.1 rewrite of vanilla `Noise`, `ShiftedNoise`, shift-noise, and `YClampedGradient` nodes. 2D noise/shift fields are projected onto the rounded cube surface; isotropic 3D noise uses shared cube coordinates; directionally stretched 3D noise is sampled in face-local frames and blended within 16 blocks of seams; vertical gradients use rounded-cube radial depth.
+- `SeamDensity` now performs a target-version 1.21.1 rewrite of vanilla `Noise`, `ShiftedNoise`, shift-noise, `WeirdScaledSampler`, and `YClampedGradient` nodes. 2D noise/shift fields are projected onto the rounded cube surface; isotropic 3D noise uses shared cube coordinates; directionally stretched 3D noise is sampled in face-local frames and blended within 16 blocks of seams; vertical gradients use rounded-cube radial depth.
 - `RandomStateMixin` applies that rewrite to both the generator's `NoiseRouter` and its `Climate.Sampler` before biome creation and terrain fill. Composition nodes and NoiseChunk interpolation remain in upright face-storage coordinates.
 - New `CubeFaceTerrainPruner` clears temporary non-owned wedge terrain after biome decoration, retaining surrounding terrain as neighborhood context during earlier generation stages. This is the first runtime six-face generation slice; it has not yet been confirmed in a Minecraft client.
 
@@ -45,12 +45,12 @@ The branch now contains the first data-driven `cubism:cube` world preset, regist
 
 ## Next feature
 
-**M3: first coherent 1.21.1 density rewrite implemented; runtime validation pending.** The terrain router and biome climate sampler now share rounded-cube surface projection, cube-space isotropic noise, face-local stretched noise with seam blending, and radial gradients. The compile/unit-test/package workflow passed. Remaining upstream density nodes and feature/biome seam folding are outstanding.
+**M3: first coherent 1.21.1 density rewrite implemented; runtime validation pending.** The terrain router and biome climate sampler now share rounded-cube surface projection, cube-space isotropic noise, face-local stretched noise with seam blending, and radial gradients. The compile/unit-test/package workflow passed. Remaining upstream density nodes such as `BlendedNoise` and `EndIslandDensityFunction`, upstream-specific terrain shaping, and feature/biome seam folding are outstanding.
 
 **Validate the selectable world preset, then complete the finite generation pipeline.** Confirm that the preset appears in Create World, creates a world, and starts without codec or registry errors. Then extend rounded-cube clipping to carvers, surface rules, structures, and biome decoration. Vanilla generators without `cubism` settings must continue through the original path.
 
 ## Build and test
 
-The new density rewrite passed compile, unit tests, and JAR packaging on commit `2fb80d482809262f279222fbec1f2219cb7460b6`. The dedicated-server startup check is still running. Manual Minecraft testing is required before this is considered functional. A successful build or dedicated-server boot is not evidence that all six surfaces render or generate correctly. The regression workflow runs source/resource checks, unit tests, and a dedicated server smoke test; GameTests are not run. A successful JAR build is not the same as a successful manual client validation.
+The new density rewrite passed compile, unit tests, and JAR packaging on commit `914a757fc51f746aa2cfb21dd614160d1bc4157e`. The dedicated-server check loaded Cubism but was cancelled before its final startup assertion; an earlier run on the same code before the additional WeirdScaledSampler wrapper reached Minecraft's `Done` startup message. Manual Minecraft testing is required before this is considered functional. A successful build or dedicated-server boot is not evidence that all six surfaces render or generate correctly. The regression workflow runs source/resource checks, unit tests, and a dedicated server smoke test; GameTests are not run. A successful JAR build is not the same as a successful manual client validation.
 
 See [ROADMAP.md](ROADMAP.md) for all milestones and acceptance goals, [TESTING.md](TESTING.md) for the test workflow, and [UPSTREAM_AUDIT.md](UPSTREAM_AUDIT.md) for upstream scope and migration notes.
