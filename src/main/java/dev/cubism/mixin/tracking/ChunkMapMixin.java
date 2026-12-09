@@ -22,7 +22,7 @@ import java.util.Set;
  * Extends the player's normal square chunk view with the neighbor-face chunks
  * that are close enough to appear across the cube's edges.
  */
-@Mixin(ChunkMap.class)
+@Mixin(value = ChunkMap.class, remap = false)
 public abstract class ChunkMapMixin {
     @Shadow @Final ServerLevel level;
 
