@@ -19,7 +19,7 @@ The branch now contains the first data-driven `cubism:cube` world preset, regist
 
 ## Implemented foundations, not yet wired into complete cube gameplay
 
-- `CubeFaceLayout` now also contains upstream-derived wedge-storage helpers: a section-aligned generation floor for face chunks and detection of chunks outside all six face strips. These are pure geometry primitives with JUnit coverage; they are not yet connected to chunk generation or chunk storage.
+- `CubeFaceLayout` now contains upstream-derived wedge-storage helpers, including `ChunkPos` overloads matching upstream's inclusive chunk-bound calculations for section-aligned generation floors and empty-chunk detection. `SeamLayout` exposes those queries to Minecraft-facing code. They are still not connected to the terrain sampler or chunk storage.
 
 - CubePlanetMath: radius/center, crust depth mapping, rounded-cube signed distance, and surface-point math.
 - CubeWorldBounds: rounded-cube containment and chunk-column intersection queries.
@@ -41,7 +41,7 @@ The branch now contains the first data-driven `cubism:cube` world preset, regist
 
 ## Next feature
 
-**M3: port the six-face storage and world-generation architecture.** The first upstream-derived wedge-layout helpers are now in `CubeFaceLayout`, but no face strips are yet wired into the running generator. The next implementation slice is a Minecraft 1.21.1-compatible runtime layout adapter and chunk-coordinate/storage integration, followed by density-function and biome-sampler adaptation. The visible planet remains the earlier single-surface prototype until those systems are connected.
+**M3: port the six-face storage and world-generation architecture.** The layout adapter now exposes upstream-compatible chunk queries, but the generator still samples vanilla density in the original coordinate frame and clips against the old rounded-cube bounds. The visible result is therefore still the single-surface prototype. The next substantial step is to port the density sampler coordinate transform and wedge-clearing path together; enabling only one of them would produce empty strips or incorrectly oriented terrain.
 
 **Validate the selectable world preset, then complete the finite generation pipeline.** Confirm that the preset appears in Create World, creates a world, and starts without codec or registry errors. Then extend rounded-cube clipping to carvers, surface rules, structures, and biome decoration. Vanilla generators without `cubism` settings must continue through the original path.
 
