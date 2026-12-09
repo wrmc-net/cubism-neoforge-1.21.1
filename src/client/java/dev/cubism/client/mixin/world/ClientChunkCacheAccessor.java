@@ -6,7 +6,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
 /** Typed bridge to the private ring-storage object owned by ClientChunkCache. */
-@Mixin(ClientChunkCache.class)
+@Mixin(value = ClientChunkCache.class, remap = false)
 public interface ClientChunkCacheAccessor {
     @Accessor("storage")
     SeamChunkStorageAccess cubism$getStorage();
