@@ -27,12 +27,9 @@ sourceSets {
 
 repositories {
     mavenCentral()
-    maven { url = 'https://repo.spongepowered.org/repository/maven-public/' }
 }
 
 dependencies {
-    annotationProcessor 'org.spongepowered:mixin:0.8.7:processor'
-    clientAnnotationProcessor 'org.spongepowered:mixin:0.8.7:processor'
 
     testImplementation platform('org.junit:junit-bom:5.11.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
@@ -45,20 +42,6 @@ tasks.withType(Test).configureEach {
         events 'passed', 'skipped', 'failed'
         exceptionFormat 'full'
     }
-}
-
-/*
- * ModDevGradle's regular NeoForge plugin does not expose the legacyForge
- * `mixin {}` DSL. Configure Sponge's annotation processor directly instead.
- * Each source set gets its own refmap because common and client mixins are
- * compiled in separate JavaCompile tasks.
- */
-tasks.named('compileJava', JavaCompile).configure {
-    options.compilerArgs.add("-AoutRefMapFile=${destinationDirectory.get().file('cubism.refmap.json').asFile}")
-}
-
-tasks.named('compileClientJava', JavaCompile).configure {
-    options.compilerArgs.add("-AoutRefMapFile=${destinationDirectory.get().file('cubism.client.refmap.json').asFile}")
 }
 
 neoForge {
