@@ -5,7 +5,7 @@ import net.minecraft.world.level.levelgen.DensityFunction;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
-@Mixin(targets = "net.minecraft.world.level.levelgen.DensityFunctions$ShiftedNoise")
+@Mixin(targets = "net.minecraft.world.level.levelgen.DensityFunctions$ShiftedNoise", remap = false)
 public interface ShiftedNoiseMixin extends ShiftedNoiseAccess {
     @Override @Accessor("noise") DensityFunction.NoiseHolder cubism$noise();
     @Override @Accessor("shiftX") DensityFunction cubism$shiftX();
