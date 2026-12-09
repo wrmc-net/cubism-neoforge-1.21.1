@@ -1,6 +1,6 @@
 package dev.cubism.mixin.worldgen;
 
-import dev.cubism.cube.CubeTerrainPruner;
+import dev.cubism.cube.CubeFaceTerrainPruner;
 import dev.cubism.cube.SeamLayout;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.world.level.WorldGenLevel;
@@ -29,7 +29,7 @@ public abstract class ChunkGeneratorMixin {
             return false;
         }
         SeamLayout layout = SeamLayout.of(generator);
-        return layout != null && !CubeTerrainPruner.intersects(chunk, layout.bounds());
+        return layout != null && layout.emptyChunk(chunk.getPos());
     }
 
     @Inject(method = "createStructures", at = @At("HEAD"), cancellable = true)
@@ -55,6 +55,26 @@ public abstract class ChunkGeneratorMixin {
     ) {
         if (cubism$isOutsidePlanet(chunk)) {
             callback.cancel();
+        }
+    }
+
+    /**
+     * Terrain outside a face's wedge is retained until all generation stages
+     * have used it as neighborhood context. Clear that temporary volume only
+     * after biome decoration has finished.
+     */
+    @Inject(method = "applyBiomeDecoration", at = @At("RETURN"))
+    private void cubism$clearOtherFaceWedges(
+        WorldGenLevel level,
+        ChunkAccess chunk,
+        StructureManager structureManager,
+        CallbackInfo callback
+    ) {
+        if ((Object) this instanceof NoiseBasedChunkGenerator generator) {
+            SeamLayout layout = SeamLayout.of(generator);
+            if (layout != null) {
+                CubeFaceTerrainPruner.prune(chunk, layout.geometry());
+            }
         }
     }
 }
