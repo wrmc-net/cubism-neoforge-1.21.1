@@ -30,7 +30,7 @@ import java.util.Optional;
  * Adds persistent cube settings to the vanilla noise-generator codec and
  * applies those settings to the base noise terrain fill.
  */
-@Mixin(NoiseBasedChunkGenerator.class)
+@Mixin(value = NoiseBasedChunkGenerator.class, remap = false)
 public abstract class NoiseBasedChunkGeneratorMixin implements CubeSettings.Holder {
     @Shadow
     @Final
