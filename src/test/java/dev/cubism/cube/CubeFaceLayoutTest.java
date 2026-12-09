@@ -62,6 +62,24 @@ class CubeFaceLayoutTest {
         assertEquals(Integer.MIN_VALUE, layout.generationFloor(-416, -401, -32, -17));
     }
 
+    @Test void neighborChunkCollectionFindsTheFaceAcrossAnApproachingEdge() {
+        java.util.Set<Long> chunks = new java.util.HashSet<>();
+        // The viewer is eight blocks from the +X edge of the UP face. The
+        // EAST face should be prefetched even before the player crosses.
+        layout.collectNeighborChunks(120, 64, 0, 1, chunks);
+        assertFalse(chunks.isEmpty());
+        assertTrue(chunks.stream().anyMatch(key -> {
+            int chunkX = (int) key.longValue();
+            int chunkZ = (int) (key.longValue() >>> 32);
+            return layout.regionAt(chunkX * 16 + 8, chunkZ * 16 + 8) == 1;
+        }));
+        assertFalse(chunks.stream().anyMatch(key -> {
+            int chunkX = (int) key.longValue();
+            int chunkZ = (int) (key.longValue() >>> 32);
+            return layout.regionAt(chunkX * 16 + 8, chunkZ * 16 + 8) == 2;
+        }), "the opposite DOWN face is not within one chunk of the viewer");
+    }
+
     @Test void invalidFaceIndicesAreRejected() {
         assertThrows(IndexOutOfBoundsException.class, () -> layout.offsetX(-1));
         assertThrows(IndexOutOfBoundsException.class, () -> layout.rotation(6));
