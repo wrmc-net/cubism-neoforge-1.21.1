@@ -28,7 +28,7 @@ The branch now contains the first data-driven `cubism:cube` world preset, regist
 - CubeFaceLayout: six-face transforms, rotations, storage offsets, seam adjacency, and crossing math.
 - CubeGravityMath: rounded-cube gravity field calculations.
 - CubeSettings: per-noise-generator codec for cube diameter, edge rounding, and spawn face.
-- NoiseBasedChunkGeneratorMixin and SeamLayout: settings/layout holder plus a base-noise generation hook. The `doFill` hook skips fully external chunks and clips boundary-chunk noise output against the rounded-cube bounds. Later generation stages are not yet bounded.
+
 - Data-driven `cubism:cube` world preset, `cubism:cube_overworld` dimension type, and `cubism:cube_overworld` noise settings. The world preset tag makes it appear alongside normal world types. The preset serializes `diameter_chunks=24`, `edge_rounding=16`, and `spawn_face=up` into the extended noise-generator codec.
 
 ## Not completed
