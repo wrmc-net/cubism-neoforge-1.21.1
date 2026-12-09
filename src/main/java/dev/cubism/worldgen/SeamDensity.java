@@ -43,8 +43,12 @@ public final class SeamDensity {
 
     private static boolean isStretchedNoise(DensityFunction node) {
         try {
-            double xzScale = (double) node.getClass().getMethod("xzScale").invoke(node);
-            double yScale = (double) node.getClass().getMethod("yScale").invoke(node);
+            var xzMethod = node.getClass().getDeclaredMethod("xzScale");
+            var yMethod = node.getClass().getDeclaredMethod("yScale");
+            xzMethod.setAccessible(true);
+            yMethod.setAccessible(true);
+            double xzScale = (double) xzMethod.invoke(node);
+            double yScale = (double) yMethod.invoke(node);
             return yScale != 0.0 && yScale != xzScale;
         } catch (ReflectiveOperationException exception) {
             throw new IllegalStateException("Unable to inspect vanilla noise scales", exception);
