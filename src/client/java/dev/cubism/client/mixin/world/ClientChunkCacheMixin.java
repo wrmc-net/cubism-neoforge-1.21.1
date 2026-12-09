@@ -9,7 +9,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.chunk.ChunkStatus;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.chunk.LevelChunk;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
@@ -127,7 +127,7 @@ public abstract class ClientChunkCacheMixin {
         if (!SeamClient.isSeamChunk(chunkX, chunkZ, this.cubism$centerX, this.cubism$centerZ, this.cubism$storageRadius)) {
             return;
         }
-        LevelChunk chunk = this.cubism$seamChunks.get(cubism$key(ChunkPos.toLong(chunkX, chunkZ)));
+        LevelChunk chunk = this.cubism$seamChunks.get(cubism$key(ChunkPos.asLong(chunkX, chunkZ)));
         if (chunk != null) {
             chunk.replaceBiomes(buffer);
         }
@@ -137,7 +137,7 @@ public abstract class ClientChunkCacheMixin {
     @Inject(method = "getChunk(IILnet/minecraft/world/level/chunk/ChunkStatus;Z)Lnet/minecraft/world/level/chunk/LevelChunk;", at = @At("HEAD"), cancellable = true)
     private void cubism$getSeamChunk(int chunkX, int chunkZ, ChunkStatus status, boolean load, CallbackInfoReturnable<@Nullable LevelChunk> cir) {
         if (SeamClient.isSeamChunk(chunkX, chunkZ, this.cubism$centerX, this.cubism$centerZ, this.cubism$storageRadius)) {
-            LevelChunk chunk = this.cubism$seamChunks.get(cubism$key(ChunkPos.toLong(chunkX, chunkZ)));
+            LevelChunk chunk = this.cubism$seamChunks.get(cubism$key(ChunkPos.asLong(chunkX, chunkZ)));
             if (chunk != null) {
                 cir.setReturnValue(chunk);
             }
