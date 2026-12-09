@@ -3,6 +3,7 @@ package dev.cubism.worldgen;
 import dev.cubism.cube.CubeFaceLayout;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.DensityFunctions;
+import net.minecraft.world.level.levelgen.DensityFunction.KeyDispatchDataCodec;
 import net.minecraft.world.level.levelgen.NoiseRouter;
 
 import java.util.Objects;
@@ -85,7 +86,7 @@ public final class SeamDensity {
 
         @Override public double minValue() { return this.input.minValue(); }
         @Override public double maxValue() { return this.input.maxValue(); }
-        @Override public net.minecraft.world.level.levelgen.DensityFunction.Visitor codec() { throw new UnsupportedOperationException(); }
+        @Override public KeyDispatchDataCodec<? extends DensityFunction> codec() { return this.input.codec(); }
     }
 
     private record FaceBlend(DensityFunction input, CubeFaceLayout layout) implements DensityFunction {
