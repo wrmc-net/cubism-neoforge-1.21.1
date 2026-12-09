@@ -115,7 +115,7 @@ public abstract class ClientChunkCacheMixin {
 
     @Unique
     private SeamChunkStorageAccess cubism$storage() {
-        return (SeamChunkStorageAccess) ((ClientChunkCacheAccessor) (Object) this).cubism$getStorageObject();
+        return (SeamChunkStorageAccess) (Object) ((ClientChunkCacheAccessor) (Object) this).cubism$getStorage();
     }
 
     @Inject(method = "replaceWithPacketData", at = @At("HEAD"), cancellable = true)
