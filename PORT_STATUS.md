@@ -41,6 +41,8 @@ The branch now contains the first data-driven `cubism:cube` world preset, regist
 
 ## Next feature
 
+**M3: port the six-face storage and world-generation architecture.** The first upstream-derived wedge-layout helpers are now in `CubeFaceLayout`, but no face strips are yet wired into the running generator. The next implementation slice is a Minecraft 1.21.1-compatible runtime layout adapter and chunk-coordinate/storage integration, followed by density-function and biome-sampler adaptation. The visible planet remains the earlier single-surface prototype until those systems are connected.
+
 **Validate the selectable world preset, then complete the finite generation pipeline.** Confirm that the preset appears in Create World, creates a world, and starts without codec or registry errors. Then extend rounded-cube clipping to carvers, surface rules, structures, and biome decoration. Vanilla generators without `cubism` settings must continue through the original path.
 
 ## Build and test
