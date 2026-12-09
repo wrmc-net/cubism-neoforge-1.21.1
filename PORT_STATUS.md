@@ -36,7 +36,7 @@ The branch now contains the first data-driven `cubism:cube` world preset, regist
 ## Not completed
 
 - The new Cubism world preset has not yet been verified in the actual world-creation UI or used to create a world. Do not treat it as playable until that manual check passes.
-- The earlier partial density experiment produced disconnected terrain fragments and was reverted. A new, more complete 1.21.1 rewrite has since been implemented and compiles, but it has **not** yet been tested in Minecraft. The six-strip generation/pruning code remains experimental; no claim is made that six-face terrain now works.
+- The user tested the density rewrite in Minecraft and reported **no visible improvement**: detached terrain slices remain. The rewrite compiles, but its runtime correctness is unproven. Source inspection found that the client-side seam chunk storage and folded renderer are entirely absent, so chunks in the six upright X strips are not being drawn in the camera face's frame. Do not treat the current build as a working six-face planet.
 - Budding Bedrock is not naturally placed because core-cavern worldgen is not ported.
 - Seam-aware storage, block/fluid/redstone updates, lighting, chunk tracking, and space-region handling are incomplete.
 - Gravity math is not connected to player/entity movement or camera rotation.
