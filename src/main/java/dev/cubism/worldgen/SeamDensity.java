@@ -193,7 +193,7 @@ public final class SeamDensity {
                     this.noise.getValue(local.blockX() * this.xzScale, local.blockY() * this.yScale, local.blockZ() * this.xzScale)
                 );
             }
-            CubeFaceLayout.BlockPosition p = cube(this.layout, context);
+            CubeFaceLayout.BlockPosition p = SeamDensity.cube(this.layout, context);
             return this.noise.getValue(p.x() * this.xzScale, p.y() * this.yScale, p.z() * this.xzScale);
         }
     }
@@ -233,7 +233,7 @@ public final class SeamDensity {
                     this.sample(local, local.blockX(), local.blockY(), local.blockZ())
                 );
             }
-            CubeFaceLayout.BlockPosition p = cube(this.layout, context);
+            CubeFaceLayout.BlockPosition p = SeamDensity.cube(this.layout, context);
             if (this.yScale == 0.0) {
                 double[] point = surface(this.layout, context);
                 return this.sample(context, point[0], point[1], point[2]);
@@ -258,7 +258,7 @@ public final class SeamDensity {
         @Override
         public double compute(DensityFunction.FunctionContext context) {
             if (this.axis == ShiftAxis.CUBE) {
-                CubeFaceLayout.BlockPosition p = cube(this.layout, context);
+                CubeFaceLayout.BlockPosition p = SeamDensity.cube(this.layout, context);
                 return this.noise.getValue(p.x() * 0.25, p.y() * 0.25, p.z() * 0.25) * 4.0;
             }
             double[] p = surface(this.layout, context);
@@ -288,7 +288,7 @@ public final class SeamDensity {
 
         @Override
         public double compute(DensityFunction.FunctionContext context) {
-            CubeFaceLayout.BlockPosition p = cube(this.layout, context);
+            CubeFaceLayout.BlockPosition p = SeamDensity.cube(this.layout, context);
             double height = CubePlanetMath.roundedCubeDistance(
                 p.x(), p.y() - this.layout.centerY, p.z(), this.layout.radius, this.layout.settings().edgeRounding()
             );
