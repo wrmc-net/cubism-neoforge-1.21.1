@@ -71,7 +71,7 @@ public final class SeamRenderer {
             long node = entry.getKey();
             if (SectionPos.x(node) == pos.x && SectionPos.z(node) == pos.z) {
                 DIRTY_SECTIONS.remove(node);
-                entry.getValue().cancelRebuild();
+                entry.getValue().setNotDirty();
                 entry.getValue().releaseBuffers();
                 iterator.remove();
             }
@@ -127,7 +127,7 @@ public final class SeamRenderer {
 
     public static void reset() {
         for (SeamSection section : SECTIONS.values()) {
-            section.cancelRebuild();
+            section.setNotDirty();
             section.releaseBuffers();
         }
         SECTIONS.clear();
