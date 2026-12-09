@@ -113,6 +113,45 @@ public final class CubeFaceLayout {
         return this.inRegion(storageX, storageZ) ? this.faceIndexAt(storageX) : -1;
     }
 
+    /**
+     * Upstream seam layout rule: a face is stored as an upright pyramid wedge.
+     * Chunks below this floor are outside the useful face volume and need not
+     * generate terrain or biome samples. The returned value is section-aligned.
+     *
+     * @return Integer.MIN_VALUE when the chunk does not belong to a face strip
+     */
+    public int generationFloor(int minBlockX, int maxBlockX, int minBlockZ, int maxBlockZ) {
+        int middleX = minBlockX + (maxBlockX - minBlockX) / 2;
+        int middleZ = minBlockZ + (maxBlockZ - minBlockZ) / 2;
+        if (!this.inRegion(middleX, middleZ)) {
+            return Integer.MIN_VALUE;
+        }
+
+        int face = this.faceIndexAt(middleX);
+        int offset = this.offsetX(face);
+        int acrossX = distanceFromZero(minBlockX - offset, maxBlockX - offset);
+        int acrossZ = distanceFromZero(minBlockZ, maxBlockZ);
+        int across = Math.max(acrossX, acrossZ);
+        return Math.floorDiv(this.centerY + across - WEDGE_FLOOR_MARGIN, 16) * 16;
+    }
+
+    /**
+     * Returns true when all four chunk-column corners lie outside the face
+     * storage strips. Such a chunk contains no part of any upright face wedge.
+     */
+    public boolean emptyChunk(int minBlockX, int maxBlockX, int minBlockZ, int maxBlockZ) {
+        return !this.inRegion(minBlockX, minBlockZ)
+            && !this.inRegion(maxBlockX, minBlockZ)
+            && !this.inRegion(minBlockX, maxBlockZ)
+            && !this.inRegion(maxBlockX, maxBlockZ);
+    }
+
+    private static final int WEDGE_FLOOR_MARGIN = 16;
+
+    private static int distanceFromZero(int min, int max) {
+        return min > 0 ? min : max < 0 ? -max : 0;
+    }
+
     /** Maps a block position in one face's storage frame to the shared cube frame. */
     public BlockPosition toCube(int faceIndex, int storageX, int storageY, int storageZ) {
         checkFace(faceIndex);
