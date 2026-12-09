@@ -2,7 +2,7 @@ package dev.cubism.mixin.worldgen;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import dev.cubism.cube.CubeTerrainPruner;
+
 import dev.cubism.cube.SeamLayout;
 import dev.cubism.worldgen.CubeSettings;
 import net.minecraft.world.level.biome.BiomeSource;
@@ -72,28 +72,8 @@ public abstract class NoiseBasedChunkGeneratorMixin implements CubeSettings.Hold
         CallbackInfoReturnable<ChunkAccess> callback
     ) {
         SeamLayout layout = SeamLayout.of((NoiseBasedChunkGenerator) (Object) this);
-        if (layout != null && !CubeTerrainPruner.intersects(chunk, layout.bounds())) {
+        if (layout != null && layout.emptyChunk(chunk.getPos())) {
             callback.setReturnValue(chunk);
-        }
-    }
-
-    /**
-     * Clip only the base noise output. Later worldgen stages (carvers,
-     * surface rules, structures, and decoration) will receive separate guards.
-     */
-    @Inject(method = "doFill", at = @At("RETURN"))
-    private void cubism$clipBaseNoiseToCube(
-        Blender blender,
-        StructureManager structureManager,
-        RandomState random,
-        ChunkAccess chunk,
-        int minCellY,
-        int cellCountY,
-        CallbackInfoReturnable<ChunkAccess> callback
-    ) {
-        SeamLayout layout = SeamLayout.of((NoiseBasedChunkGenerator) (Object) this);
-        if (layout != null) {
-            CubeTerrainPruner.prune(callback.getReturnValue(), layout.bounds());
         }
     }
 
