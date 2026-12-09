@@ -19,7 +19,9 @@ The branch now contains the first data-driven `cubism:cube` world preset, regist
 
 ## Implemented foundations, not yet wired into complete cube gameplay
 
-- `CubeFaceLayout` now contains upstream-derived wedge-storage helpers, including `ChunkPos` overloads matching upstream's inclusive chunk-bound calculations for section-aligned generation floors and empty-chunk detection. `SeamLayout` exposes those queries to Minecraft-facing code. They are still not connected to the terrain sampler or chunk storage.
+- `CubeFaceLayout` contains upstream-derived six-face transforms, wedge ownership, section-aligned generation floors, and empty-strip chunk detection.
+- `NoiseBasedChunkGeneratorMixin` now skips chunks outside all six face strips for base noise, carvers, and surface rules. The shared `ChunkGeneratorMixin` similarly guards structures and biome decoration.
+- New `CubeFaceTerrainPruner` clears temporary non-owned wedge terrain after biome decoration, retaining surrounding terrain as neighborhood context during earlier generation stages. This is the first runtime six-face generation slice; it has not yet been confirmed in a Minecraft client.
 
 - CubePlanetMath: radius/center, crust depth mapping, rounded-cube signed distance, and surface-point math.
 - CubeWorldBounds: rounded-cube containment and chunk-column intersection queries.
