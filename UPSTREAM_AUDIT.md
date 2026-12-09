@@ -35,6 +35,10 @@ The mixins cover block updates, fluids, redstone, pistons, block/entity collisio
 
 ## Why the rest is not copied yet
 
+The audited upstream `main` branch currently targets Minecraft 26.3, Fabric Loader 0.20.1, Fabric API 0.165.0+26.3, and Java 25. It does not provide a 1.21.1 source baseline. Its modern density-function API (for example `DfRewriteRule`, `DensitySampler`, `SamplerContext`, `DensityBuffer`, and generator/op function classes) is not the 1.21.1 density-function API. Therefore, copying the current `CubeDensityFunctions` or mixins verbatim would not compile and would risk invalid injection points. We are porting stable algorithms and data-layout rules into the 1.21.1/NeoForge implementation, then adapting each Minecraft-facing integration against the target mappings.
+
+The first newly ported upstream-derived runtime-layout primitives are `CubeFaceLayout.generationFloor(...)` and `CubeFaceLayout.emptyChunk(...)`. They are section-aligned pure-Java calculations with JUnit coverage; they do not yet activate six-face world generation.
+
 The current source uses Minecraft APIs that do not exist in 1.21.1. Examples include the `Identifier` name in place of 1.21.1's `ResourceLocation`, `ResourceKey#identifier()` in place of `ResourceKey#location()`, the newer environment-attribute/timeline/clock system in `CubeTime`, and newer item/equipment data APIs in `GravityLock`. Core features also use newer worldgen feature codec shapes. Every mixin injection point must be matched to the 1.21.1 target bytecode; retaining the 26.3 targets would make the mod fail during mixin application or crash at startup.
 
 ## Required migration order
