@@ -4,7 +4,7 @@
   "package": "dev.cubism.client.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "world.ClientChunkCacheAccessor",
+    "net.minecraft.client.multiplayer.ClientChunkCacheAccessor",
     "world.ClientChunkCacheMixin",
     "world.ClientChunkCacheStorageMixin",
     "render.LevelRendererAccessor",
