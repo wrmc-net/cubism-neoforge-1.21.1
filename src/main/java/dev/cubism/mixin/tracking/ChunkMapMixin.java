@@ -24,22 +24,16 @@ import java.util.Set;
  */
 @Mixin(ChunkMap.class)
 public abstract class ChunkMapMixin {
-    @Shadow @Final private ServerLevel level;
+    @Shadow @Final ServerLevel level;
 
     @Shadow
-    private int getPlayerViewDistance(ServerPlayer player) {
-        throw new AssertionError();
-    }
+    protected abstract int getPlayerViewDistance(ServerPlayer player);
 
     @Shadow
-    private void applyChunkTrackingView(ServerPlayer player, ChunkTrackingView next) {
-        throw new AssertionError();
-    }
+    protected abstract void applyChunkTrackingView(ServerPlayer player, ChunkTrackingView next);
 
     @Shadow
-    private void markChunkPendingToSend(ServerPlayer player, ChunkPos pos) {
-        throw new AssertionError();
-    }
+    protected abstract void markChunkPendingToSend(ServerPlayer player, ChunkPos pos);
 
     @Shadow
     private static void dropChunk(ServerPlayer player, ChunkPos pos) {
@@ -112,11 +106,4 @@ public abstract class ChunkMapMixin {
         player.setChunkTrackingView(next);
     }
 
-    @Inject(method = "updatePlayerStatus", at = @At("HEAD"))
-    private void cubism$releaseSeamTicketsOnLeave(ServerPlayer player, boolean added, CallbackInfo ci) {
-        if (added || !(player.getChunkTrackingView() instanceof SeamTrackingView view)) {
-            return;
-        }
-        view.removeTicketsNotIn(this.level, null);
-    }
 }
