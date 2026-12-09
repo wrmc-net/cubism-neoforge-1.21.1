@@ -6,7 +6,9 @@
   "client": [
     "world.ClientChunkCacheAccessor",
     "world.ClientChunkCacheMixin",
-    "world.ClientChunkCacheStorageMixin"
+    "world.ClientChunkCacheStorageMixin",
+    "render.LevelRendererAccessor",
+    "render.LevelRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1
