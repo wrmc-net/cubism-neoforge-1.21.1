@@ -34,8 +34,8 @@ public record SeamTrackingView(
 
     public void removeTicketsNotIn(ServerLevel level, SeamTrackingView next) {
         for (long packed : this.seamChunks) {
-            if (next == null || !next.seamChunks.contains(packed)) {
-                ChunkPos pos = new ChunkPos(packed);
+            ChunkPos pos = new ChunkPos(packed);
+            if (next == null || !next.isSeamChunk(pos.x, pos.z)) {
                 level.getChunkSource().removeRegionTicket(CubismMod.SEAM_TICKET, pos, 1, pos);
             }
         }
