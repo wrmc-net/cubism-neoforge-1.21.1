@@ -3,7 +3,6 @@ package dev.cubism.worldgen;
 import dev.cubism.cube.CubeFaceLayout;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.util.KeyDispatchDataCodec;
-import net.minecraft.world.level.levelgen.DensityFunction.KeyDispatchDataCodec;
 import net.minecraft.world.level.levelgen.NoiseRouter;
 
 import java.util.Objects;
