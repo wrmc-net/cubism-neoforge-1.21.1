@@ -95,11 +95,11 @@ public final class SeamLayout {
     }
 
     public int generationFloor(net.minecraft.world.level.ChunkPos pos) {
-        return this.geometry.generationFloor(pos);
+        return this.geometry.generationFloor(pos.getMinBlockX(), pos.getMaxBlockX(), pos.getMinBlockZ(), pos.getMaxBlockZ());
     }
 
     public boolean emptyChunk(net.minecraft.world.level.ChunkPos pos) {
-        return this.geometry.emptyChunk(pos);
+        return this.geometry.emptyChunk(pos.getMinBlockX(), pos.getMaxBlockX(), pos.getMinBlockZ(), pos.getMaxBlockZ());
     }
 
     public boolean insideWedge(int storageX, int storageY, int storageZ) {
