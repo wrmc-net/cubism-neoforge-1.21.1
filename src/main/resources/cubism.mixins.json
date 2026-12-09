@@ -6,6 +6,7 @@
   "mixins": [
     "worldgen.NoiseBasedChunkGeneratorMixin",
     "worldgen.RandomStateMixin",
+    "worldgen.NoiseDensityMixin",
     "worldgen.ChunkGeneratorMixin"
   ],
   "injectors": {
