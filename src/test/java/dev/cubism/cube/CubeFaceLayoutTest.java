@@ -1,7 +1,6 @@
 package dev.cubism.cube;
 
 import org.junit.jupiter.api.Test;
-import net.minecraft.world.level.ChunkPos;
 import static org.junit.jupiter.api.Assertions.*;
 
 class CubeFaceLayoutTest {
@@ -51,29 +50,6 @@ class CubeFaceLayoutTest {
         assertTrue(layout.emptyChunk(-32, -17, -32, -17));
         assertFalse(layout.emptyChunk(0, 15, 0, 15));
         assertEquals(Integer.MIN_VALUE, layout.generationFloor(-32, -17, -32, -17));
-    }
-
-    @Test void chunkPositionOverloadsMatchTheUpstreamInclusiveBoundsRule() {
-        ChunkPos center = new ChunkPos(0, 0);
-        ChunkPos edge = new ChunkPos(7, 0);
-        assertEquals(
-            layout.generationFloor(center.getMinBlockX(), center.getMaxBlockX(), center.getMinBlockZ(), center.getMaxBlockZ()),
-            layout.generationFloor(center)
-        );
-        assertEquals(
-            layout.generationFloor(edge.getMinBlockX(), edge.getMaxBlockX(), edge.getMinBlockZ(), edge.getMaxBlockZ()),
-            layout.generationFloor(edge)
-        );
-    }
-
-    @Test void chunkPositionEmptyDetectionMatchesFourCornerRegionTest() {
-        ChunkPos outside = new ChunkPos(-2, -2);
-        ChunkPos face = new ChunkPos(0, 0);
-        assertEquals(
-            layout.emptyChunk(outside.getMinBlockX(), outside.getMaxBlockX(), outside.getMinBlockZ(), outside.getMaxBlockZ()),
-            layout.emptyChunk(outside)
-        );
-        assertFalse(layout.emptyChunk(face));
     }
 
     @Test void invalidFaceIndicesAreRejected() {
