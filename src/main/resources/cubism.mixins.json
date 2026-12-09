@@ -12,7 +12,8 @@
     "worldgen.GradientMixin",
     "worldgen.WeirdScaledMixin",
     "worldgen.RandomStateAccessor",
-    "worldgen.ChunkGeneratorMixin"
+    "worldgen.ChunkGeneratorMixin",
+    "tracking.ChunkMapMixin"
   ],
   "injectors": {
     "defaultRequire": 1
