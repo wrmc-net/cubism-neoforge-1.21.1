@@ -4,7 +4,6 @@ import dev.cubism.client.SeamChunkStorageAccess;
 import dev.cubism.client.SeamClient;
 import dev.cubism.client.render.SeamRenderer;
 import net.minecraft.client.multiplayer.ClientChunkCache;
-import net.minecraft.client.multiplayer.ClientChunkCacheAccessor;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
