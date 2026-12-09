@@ -10,6 +10,7 @@
     "worldgen.ShiftedNoiseMixin",
     "worldgen.ShiftNoiseMixin",
     "worldgen.GradientMixin",
+    "worldgen.WeirdScaledMixin",
     "worldgen.RandomStateAccessor",
     "worldgen.ChunkGeneratorMixin"
   ],
