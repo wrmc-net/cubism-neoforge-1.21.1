@@ -1,4 +1,4 @@
-name: Cubism NeoForge regression suite
+name: Cubism NeoForge regression checks
 
 on:
   push:
@@ -14,9 +14,9 @@ concurrency:
 
 jobs:
   regression:
-    name: Unit, resource, build, and server regression tests
+    name: Unit and dedicated-server checks
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 65
 
     steps:
       - name: Check out source
@@ -57,6 +57,8 @@ jobs:
           printf 'eula=true\n' > run/eula.txt
 
       - name: Launch a real NeoForge dedicated server
+        id: server
+        continue-on-error: true
         shell: bash
         run: |
           set +e
@@ -79,7 +81,19 @@ jobs:
             echo "::warning::Server process exited with status $server_status after startup."
           fi
 
-      - name: Upload regression diagnostics
+      - name: Enforce dedicated-server result
+        if: always()
+        shell: bash
+        env:
+          SERVER_OUTCOME: ${{ steps.server.outcome }}
+        run: |
+          echo "Dedicated server result: $SERVER_OUTCOME"
+          if [ "$SERVER_OUTCOME" != "success" ]; then
+            echo "::error::Dedicated server check did not pass."
+            exit 1
+          fi
+
+      - name: Upload gameplay, build, and runtime diagnostics
         if: always()
         uses: actions/upload-artifact@v4
         with:

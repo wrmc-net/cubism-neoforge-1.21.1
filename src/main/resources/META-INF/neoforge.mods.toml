@@ -26,3 +26,9 @@ type = "required"
 versionRange = "${minecraft_version_range}"
 ordering = "NONE"
 side = "BOTH"
+
+[[mixins]]
+config = "cubism.mixins.json"
+
+[[mixins]]
+config = "cubism.client.mixins.json"

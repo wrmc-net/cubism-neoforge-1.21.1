@@ -67,10 +67,55 @@ required_resources = [
     "assets/cubism/models/item/budding_bedrock.json",
     "assets/cubism/lang/en_us.json",
     "assets/cubism/textures/block/budding_bedrock.png",
+    "assets/cubism/blockstates/core_crystal.json",
+    "assets/cubism/models/block/core_crystal.json",
+    "assets/cubism/models/item/core_crystal.json",
+    "data/cubism/dimension_type/cube_overworld.json",
+    "data/cubism/worldgen/noise_settings/cube_overworld.json",
+    "data/cubism/worldgen/world_preset/cube.json",
+    "data/minecraft/tags/worldgen/world_preset/normal.json",
 ]
 for relative in required_resources:
     if not (resource_root / relative).is_file():
         fail(f"Missing required mod resource: {relative}")
+
+# Verify that the selectable world preset, generator codec payload, and vertical
+# dimension/noise ranges agree. This catches accidental resource drift before packaging.
+try:
+    cube_preset = json.loads((resource_root / "data/cubism/worldgen/world_preset/cube.json").read_text(encoding="utf-8"))
+    dimensions = cube_preset["dimensions"]
+    overworld = dimensions["minecraft:overworld"]
+    generator = overworld["generator"]
+    if overworld["type"] != "cubism:cube_overworld":
+        fail("Cubism world preset does not use cubism:cube_overworld dimension type")
+    if generator.get("type") != "minecraft:noise":
+        fail("Cubism world preset overworld is not a noise generator")
+    if generator.get("settings") != "cubism:cube_overworld":
+        fail("Cubism world preset does not use cubism:cube_overworld noise settings")
+    cube_settings = generator.get("cubism", {})
+    if cube_settings != {"diameter_chunks": 24, "edge_rounding": 16, "spawn_face": "up"}:
+        fail("Cubism world preset is missing its expected default generator settings")
+
+    dimension_type = json.loads((resource_root / "data/cubism/dimension_type/cube_overworld.json").read_text(encoding="utf-8"))
+    noise_settings = json.loads((resource_root / "data/cubism/worldgen/noise_settings/cube_overworld.json").read_text(encoding="utf-8"))
+    dimension_min = dimension_type["min_y"]
+    dimension_height = dimension_type["height"]
+    noise_min = noise_settings["noise"]["min_y"]
+    noise_height = noise_settings["noise"]["height"]
+    if (dimension_min, dimension_height) != (-320, 640):
+        fail("Cubism dimension type must span Y=-320..319 for the initial cube size")
+    if (noise_min, noise_height) != (dimension_min, dimension_height):
+        fail("Cubism noise settings vertical range does not match its dimension type")
+
+    preset_tag = json.loads((resource_root / "data/minecraft/tags/worldgen/world_preset/normal.json").read_text(encoding="utf-8"))
+    if "cubism:cube" not in preset_tag.get("values", []):
+        fail("Cubism world preset is not included in minecraft:normal world-preset tag")
+
+    language = json.loads((resource_root / "assets/cubism/lang/en_us.json").read_text(encoding="utf-8"))
+    if "generator.cubism.cube" not in language:
+        fail("Missing world-preset display name generator.cubism.cube")
+except (KeyError, TypeError, json.JSONDecodeError, UnicodeDecodeError) as exc:
+    fail(f"Invalid or incomplete Cubism world preset resources: {exc}")
 
 if ERRORS:
     print("CI source/resource validation FAILED:")

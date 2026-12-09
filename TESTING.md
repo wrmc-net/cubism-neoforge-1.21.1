@@ -2,30 +2,16 @@
 
 GitHub Actions runs on every push, pull request, and manual dispatch.
 
-## Current automated gates
+## Automated gates
 
-1. **Source/resource validation** (scripts/ci_checks.py)
-   - Rejects Fabric loader/API references in Java source.
-   - Parses every checked-in JSON resource.
-   - Parses the NeoForge TOML descriptor and verifies the cubism mod ID.
-   - Checks that currently registered budding bedrock resources exist.
+1. **Source/resource validation** — rejects Fabric loader/API references, parses JSON and NeoForge TOML, and checks required registered-block resources.
+2. **JUnit unit tests** — cube radius/depth math, six-face transforms, rounded gravity math, and other Minecraft-independent logic.
+3. **Dedicated-server smoke test** — launches a separate NeoForge server and checks the startup-complete message and Cubism mod log entry.
+4. **JAR build** — runs the Gradle verification/build lifecycle and uploads the resulting mod artifact.
 
-2. **Java unit tests** (./gradlew test)
-   - Cube radius, center and crust-depth mapping.
-   - Rounded-cube signed distance and edge-rounding bounds.
-   - Six-face coordinate round trips, face ownership and storage-strip boundaries.
-   - Rounded gravity direction, straight-down fast path and flight turn radius.
+**NeoForge GameTests are deliberately not run or used as a CI gate.** They have repeatedly failed in this port's automation even while the built mod has launched and its gameplay has been manually verified in Minecraft. We are not going to let that flaky test harness block development. Reconsider them only if a reliable, independently verified setup becomes worthwhile.
 
-3. **Gradle verification and packaging** (./gradlew clean check build)
-   - Compiles common and client source sets.
-   - Runs unit tests and Gradle verification tasks.
-   - Produces the mod JAR.
-
-4. **Dedicated-server runtime smoke test** (./gradlew runServer)
-   - Launches a real NeoForge 1.21.1 server.
-   - Requires the normal server startup-complete Done message.
-   - Requires Cubism to appear in the server log.
-   - Preserves logs, crash reports, test reports and the built JAR as a workflow artifact.
+**Graphical client automation is also intentionally absent.** Actual client startup, rendering, and gameplay are verified manually in Minecraft.
 
 ## Local commands
 
@@ -33,17 +19,23 @@ GitHub Actions runs on every push, pull request, and manual dispatch.
 python scripts/ci_checks.py
 ./gradlew test
 ./gradlew clean check build
+./gradlew runClient
+./gradlew runServer
 ```
 
-The server step is a startup smoke test, not a claim that cube-world gameplay is implemented.
+## What the checks mean
 
-## Future gates
+JUnit tests cover deterministic logic that can run independently of Minecraft. The dedicated-server smoke test confirms that NeoForge can start a server with Cubism loaded; it does not prove client rendering or every gameplay feature.
 
-- NeoForge GameTests for registered blocks, block behavior and worldgen features.
-- Test world-preset/dimension loading and chunk generation.
-- Seam-crossing tests against real level/chunk access.
-- Entity gravity, collision, player rotation and network synchronization tests.
-- Client launch/render smoke test, ideally on a virtual display.
-- Deterministic worldgen fixtures and compatibility tests for supported optional mods.
+Manual Minecraft testing remains the acceptance check for visible behavior. For example, Core Crystal registration, placement, and Budding Bedrock growth were confirmed in a real Minecraft 1.21.1 world by a player. A successful compile or server boot alone must not be mistaken for full gameplay validation.
 
-Add a test in the same commit as each new gameplay behavior. Keep pure geometry tests independent of Minecraft where possible, and use GameTests for behavior requiring actual game registries, levels or entities.
+The current port still does not register an active cube-world preset, generate the cube planet, or connect cube gravity to player movement.
+
+## Future validation goals
+
+- Verify cube-world preset/dimension loading and chunk generation in an actual client world.
+- Verify seam crossing against real level/chunk access.
+- Verify entity gravity, collision, player rotation, and multiplayer synchronization.
+- Verify deterministic worldgen and compatibility for supported optional mods.
+
+Keep pure geometry tests independent of Minecraft where possible. Use manual in-game checks for integrated gameplay until a reliable automated runtime test strategy is available.

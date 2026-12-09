@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.cubism.client.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "accessor.ClientChunkCacheAccessor",
+    "world.ClientChunkCacheMixin",
+    "world.ClientChunkCacheStorageMixin",
+    "render.LevelRendererAccessor",
+    "render.LevelRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

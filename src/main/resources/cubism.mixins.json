@@ -1,0 +1,21 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.cubism.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "worldgen.NoiseBasedChunkGeneratorMixin",
+    "worldgen.RandomStateMixin",
+    "worldgen.NoiseDensityMixin",
+    "worldgen.ShiftedNoiseMixin",
+    "worldgen.ShiftNoiseMixin",
+    "worldgen.GradientMixin",
+    "worldgen.WeirdScaledMixin",
+    "worldgen.RandomStateAccessor",
+    "worldgen.ChunkGeneratorMixin",
+    "tracking.ChunkMapMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
