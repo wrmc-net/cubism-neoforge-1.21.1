@@ -34,9 +34,10 @@ This roadmap tracks the backport from a loadable NeoForge project to a playable 
 
 ## M3 — Six-face storage and seams
 - [x] Port upstream wedge-storage geometry primitives: section-aligned generation floor and empty-chunk detection for six upright face strips.
-- [ ] Wire six face strips into the dimension's chunk storage and terrain-generation pipeline.
-- [ ] Port rounded-surface density/noise sampling so each face gets terrain in its own upright frame.
-- [ ] Port biome/climate sampling and surface feature placement for all six faces.
+- [x] Route noise generation, carvers, surface rules, structures, and biome decoration through all six upright face-storage strips.
+- [x] Keep neighboring wedge terrain available during generation, then clear blocks outside each chunk's owning face wedge after biome decoration.
+- [ ] Port rounded-surface density/noise sampling so all six faces share cube-space terrain and climate coordinates.
+- [ ] Port seam-aware biome/climate sampling and feature placement for all six faces.
 - [ ] Fold features and block access across seams; ensure trees, fluids, caves, ores, and structures can meet edges.
 - [ ] Complete Minecraft-facing storage layout and chunk/region access.
 - [ ] Implement seam-aware block, fluid, redstone, piston, and neighbor updates.
