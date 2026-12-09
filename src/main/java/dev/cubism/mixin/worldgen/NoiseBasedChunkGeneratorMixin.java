@@ -58,8 +58,8 @@ public abstract class NoiseBasedChunkGeneratorMixin implements CubeSettings.Hold
     }
 
     /**
-     * Avoid running the expensive vanilla noise sampler for chunks whose
-     * block-cell centers cannot intersect this generator's rounded cube.
+     * Avoid running the vanilla noise sampler for chunks outside all six
+     * upright face-storage strips.
      */
     @Inject(method = "doFill", at = @At("HEAD"), cancellable = true)
     private void cubism$skipOutsideChunks(
@@ -78,9 +78,9 @@ public abstract class NoiseBasedChunkGeneratorMixin implements CubeSettings.Hold
     }
 
     /**
-     * Outside chunks must not be populated by later terrain stages either.
-     * The base-noise skip alone is insufficient: carvers and surface rules
-     * can still write blocks into a chunk whose noise fill was skipped.
+     * Chunks outside all six face-storage strips must not be populated by later
+     * terrain stages either. The base-noise skip alone is insufficient:
+     * carvers and surface rules can still write into a skipped chunk.
      */
     @Inject(method = "applyCarvers", at = @At("HEAD"), cancellable = true)
     private void cubism$skipOutsideCarvers(
@@ -94,7 +94,7 @@ public abstract class NoiseBasedChunkGeneratorMixin implements CubeSettings.Hold
         CallbackInfo callback
     ) {
         SeamLayout layout = SeamLayout.of((NoiseBasedChunkGenerator) (Object) this);
-        if (layout != null && !CubeTerrainPruner.intersects(chunk, layout.bounds())) {
+        if (layout != null && layout.emptyChunk(chunk.getPos())) {
             callback.cancel();
         }
     }
