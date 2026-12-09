@@ -36,23 +36,12 @@ public final class SeamDensity {
     }
 
     private static boolean isNoiseNode(DensityFunction node) {
-        return node.getClass().getName().equals(
-            "net.minecraft.world.level.levelgen.DensityFunctions$Noise"
-        );
+        return node instanceof NoiseDensityAccess;
     }
 
     private static boolean isStretchedNoise(DensityFunction node) {
-        try {
-            var xzMethod = node.getClass().getDeclaredMethod("xzScale");
-            var yMethod = node.getClass().getDeclaredMethod("yScale");
-            xzMethod.setAccessible(true);
-            yMethod.setAccessible(true);
-            double xzScale = (double) xzMethod.invoke(node);
-            double yScale = (double) yMethod.invoke(node);
-            return yScale == 0.0 || yScale != xzScale;
-        } catch (ReflectiveOperationException exception) {
-            throw new IllegalStateException("Unable to inspect vanilla noise scales", exception);
-        }
+        NoiseDensityAccess noise = (NoiseDensityAccess) node;
+        return noise.cubism$yScale() == 0.0 || noise.cubism$yScale() != noise.cubism$xzScale();
     }
 
     private static DensityFunction.FunctionContext at(
