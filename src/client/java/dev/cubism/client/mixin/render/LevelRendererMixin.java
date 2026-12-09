@@ -1,5 +1,6 @@
 package dev.cubism.client.mixin.render;
 
+import dev.cubism.client.SeamClient;
 import dev.cubism.client.render.SeamRenderer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -65,11 +66,8 @@ public abstract class LevelRendererMixin {
 
     @Inject(method = "setLevel", at = @At("TAIL"))
     private void cubism$resetSeamMeshes(ClientLevel level, CallbackInfo ci) {
-        if (level == null) {
-            SeamRenderer.clear();
-        } else {
-            SeamRenderer.reset();
-        }
+        SeamClient.setLevel(level);
+        SeamRenderer.clear();
     }
 
     @Inject(method = "setSectionDirty(IIIZ)V", at = @At("HEAD"))
