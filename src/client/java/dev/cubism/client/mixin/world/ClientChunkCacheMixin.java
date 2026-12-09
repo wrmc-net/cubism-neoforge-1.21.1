@@ -3,7 +3,7 @@ package dev.cubism.client.mixin.world;
 import dev.cubism.client.SeamChunkStorageAccess;
 import dev.cubism.client.SeamClient;
 import dev.cubism.client.render.SeamRenderer;
-import net.minecraft.client.multiplayer.ClientChunkCache;
+import net.minecraft.client.multiplayer.ClientChunkCache;\nimport net.minecraft.client.multiplayer.ClientChunkCacheAccessor;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
@@ -115,7 +115,7 @@ public abstract class ClientChunkCacheMixin {
 
     @Unique
     private SeamChunkStorageAccess cubism$storage() {
-        return ((ClientChunkCacheAccessor) (Object) this).cubism$getStorage();
+        return (SeamChunkStorageAccess) ((ClientChunkCacheAccessor) (Object) this).cubism$getStorageObject();
     }
 
     @Inject(method = "replaceWithPacketData", at = @At("HEAD"), cancellable = true)
