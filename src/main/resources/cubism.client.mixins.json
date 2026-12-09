@@ -1,6 +1,7 @@
 {
   "required": true,
   "minVersion": "0.8",
+  "refmap": "cubism.client.refmap.json",
   "package": "dev.cubism.client.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
